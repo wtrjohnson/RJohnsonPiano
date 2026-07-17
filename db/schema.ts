@@ -1,0 +1,115 @@
+import {
+  boolean,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  varchar
+} from "drizzle-orm/pg-core";
+
+export const leadStatusEnum = pgEnum("lead_status", ["new", "contacted", "waitlist", "enrolled", "archived"]);
+export const postStatusEnum = pgEnum("post_status", ["draft", "published"]);
+
+export const blogPosts = pgTable("blog_posts", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 180 }).notNull(),
+  slug: varchar("slug", { length: 220 }).notNull().unique(),
+  excerpt: text("excerpt").notNull(),
+  body: text("body").notNull(),
+  imageUrl: text("image_url"),
+  status: postStatusEnum("status").default("draft").notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const events = pgTable("events", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 180 }).notNull(),
+  description: text("description").notNull().default(""),
+  category: varchar("category", { length: 80 }).notNull().default("Studio"),
+  location: text("location").notNull().default("Piano Studio of Rene Johnson"),
+  startAt: timestamp("start_at", { withTimezone: true }).notNull(),
+  endAt: timestamp("end_at", { withTimezone: true }),
+  externalUrl: text("external_url"),
+  isPublished: boolean("is_published").default(true).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const policySections = pgTable("policy_sections", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 140 }).notNull(),
+  body: text("body").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const resources = pgTable("resources", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 180 }).notNull(),
+  description: text("description").notNull().default(""),
+  url: text("url").notNull(),
+  category: varchar("category", { length: 100 }).notNull().default("Theory"),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  isPublished: boolean("is_published").default(true).notNull()
+});
+
+export const testimonials = pgTable("testimonials", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  role: varchar("role", { length: 120 }).notNull(),
+  quote: text("quote").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  isPublished: boolean("is_published").default(true).notNull()
+});
+
+export const tuitionSettings = pgTable("tuition_settings", {
+  id: serial("id").primaryKey(),
+  termName: varchar("term_name", { length: 100 }).notNull(),
+  dueDateLabel: varchar("due_date_label", { length: 120 }).notNull(),
+  lessonRates: jsonb("lesson_rates").$type<Record<string, number>>().notNull(),
+  festivalFee: numeric("festival_fee", { precision: 10, scale: 2 }).default("0").notNull(),
+  lateFee: numeric("late_fee", { precision: 10, scale: 2 }).default("20").notNull(),
+  bookFeePreset: numeric("book_fee_preset", { precision: 10, scale: 2 }).default("0").notNull(),
+  paymentInstructions: text("payment_instructions").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const leads = pgTable("leads", {
+  id: serial("id").primaryKey(),
+  studentName: varchar("student_name", { length: 140 }).notNull(),
+  parentName: varchar("parent_name", { length: 140 }),
+  email: varchar("email", { length: 180 }).notNull(),
+  phone: varchar("phone", { length: 60 }),
+  ageOrGrade: varchar("age_or_grade", { length: 80 }),
+  lessonInterest: varchar("lesson_interest", { length: 80 }).notNull(),
+  experienceLevel: varchar("experience_level", { length: 120 }).notNull(),
+  schedulingNotes: text("scheduling_notes"),
+  message: text("message").notNull(),
+  status: leadStatusEnum("status").default("new").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const magicLinks = pgTable("magic_links", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 180 }).notNull(),
+  tokenHash: varchar("token_hash", { length: 128 }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const adminSessions = pgTable("admin_sessions", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 180 }).notNull(),
+  tokenHash: varchar("token_hash", { length: 128 }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
+});

@@ -1,0 +1,75 @@
+import { z } from "zod";
+
+export const leadSchema = z.object({
+  firstName: z.string().min(1, "Please enter your first name."),
+  lastName: z.string().min(1, "Please enter your last name."),
+  email: z.string().email("Please enter a valid email address."),
+  subject: z.enum(["lessons", "availability", "tuition", "policies", "events", "blog", "other"]),
+  otherSubject: z.string().optional(),
+  message: z.string().min(10, "Please share a little more about what you are looking for.")
+}).superRefine((value, context) => {
+  if (value.subject === "other" && !value.otherSubject?.trim()) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Please enter a subject.",
+      path: ["otherSubject"]
+    });
+  }
+});
+
+export const blogPostSchema = z.object({
+  title: z.string().min(3),
+  slug: z.string().min(3).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  excerpt: z.string().min(10),
+  body: z.string().min(20),
+  imageUrl: z.string().optional(),
+  status: z.enum(["draft", "published"]),
+  publishedAt: z.string().optional()
+});
+
+export const eventSchema = z.object({
+  title: z.string().min(3),
+  description: z.string().optional(),
+  category: z.string().min(2),
+  location: z.string().min(2),
+  startAt: z.string().min(1),
+  endAt: z.string().optional(),
+  externalUrl: z.string().optional(),
+  isPublished: z.coerce.boolean().default(true)
+});
+
+export const policySchema = z.object({
+  title: z.string().min(3),
+  body: z.string().min(20),
+  sortOrder: z.coerce.number().int().default(0)
+});
+
+export const resourceSchema = z.object({
+  title: z.string().min(3),
+  description: z.string().optional(),
+  url: z.string().url(),
+  category: z.string().min(2),
+  sortOrder: z.coerce.number().int().default(0),
+  isPublished: z.coerce.boolean().default(true)
+});
+
+export const testimonialSchema = z.object({
+  name: z.string().min(2),
+  role: z.string().min(2),
+  quote: z.string().min(20),
+  sortOrder: z.coerce.number().int().default(0),
+  isPublished: z.coerce.boolean().default(true)
+});
+
+export const tuitionSchema = z.object({
+  termName: z.string().min(2),
+  dueDateLabel: z.string().min(2),
+  rate30: z.coerce.number().min(0),
+  rate45: z.coerce.number().min(0),
+  rate60: z.coerce.number().min(0),
+  festivalFee: z.coerce.number().min(0),
+  lateFee: z.coerce.number().min(0),
+  bookFeePreset: z.coerce.number().min(0),
+  paymentInstructions: z.string().min(10),
+  isActive: z.coerce.boolean().default(true)
+});

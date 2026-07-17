@@ -1,0 +1,11 @@
+.next
+node_modules
+.env
+.env*.local
+dist
+coverage
+*.tsbuildinfo
+.DS_Store
+**/.DS_Store
+public/Studio.jpg.html
+public/Studio.jpg_files/

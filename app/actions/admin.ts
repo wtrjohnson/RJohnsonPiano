@@ -1,0 +1,192 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { blogPosts, events, leads, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
+import { requireAdmin } from "@/lib/auth";
+import {
+  blogPostSchema,
+  eventSchema,
+  policySchema,
+  resourceSchema,
+  testimonialSchema,
+  tuitionSchema
+} from "@/lib/validation";
+
+function needDb() {
+  if (!db) throw new Error("DATABASE_URL is required for admin mutations.");
+  return db;
+}
+
+function formObject(formData: FormData) {
+  return Object.fromEntries(formData.entries()) as Record<string, unknown>;
+}
+
+function maybeId(formData: FormData) {
+  const id = Number(formData.get("id"));
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+export async function saveBlogPost(formData: FormData) {
+  await requireAdmin();
+  const parsed = blogPostSchema.parse(formObject(formData));
+  const values = {
+    ...parsed,
+    imageUrl: parsed.imageUrl || null,
+    publishedAt: parsed.publishedAt ? new Date(parsed.publishedAt) : null,
+    updatedAt: new Date()
+  };
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(blogPosts).set(values).where(eq(blogPosts.id, id));
+  else await database.insert(blogPosts).values(values);
+  revalidatePath("/blog");
+  revalidatePath("/admin/blog");
+  redirect("/admin/blog");
+}
+
+export async function deleteBlogPost(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(blogPosts).where(eq(blogPosts.id, id));
+  revalidatePath("/blog");
+  redirect("/admin/blog");
+}
+
+export async function saveEvent(formData: FormData) {
+  await requireAdmin();
+  const raw = formObject(formData);
+  raw.isPublished = formData.get("isPublished") === "true";
+  const parsed = eventSchema.parse(raw);
+  const values = {
+    ...parsed,
+    description: parsed.description ?? "",
+    externalUrl: parsed.externalUrl || null,
+    startAt: new Date(parsed.startAt),
+    endAt: parsed.endAt ? new Date(parsed.endAt) : null,
+    updatedAt: new Date()
+  };
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(events).set(values).where(eq(events.id, id));
+  else await database.insert(events).values(values);
+  revalidatePath("/events");
+  redirect("/admin/events");
+}
+
+export async function deleteEvent(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(events).where(eq(events.id, id));
+  revalidatePath("/events");
+  redirect("/admin/events");
+}
+
+export async function savePolicy(formData: FormData) {
+  await requireAdmin();
+  const parsed = policySchema.parse(formObject(formData));
+  const values = { ...parsed, updatedAt: new Date() };
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(policySections).set(values).where(eq(policySections.id, id));
+  else await database.insert(policySections).values(values);
+  revalidatePath("/policies");
+  redirect("/admin/policies");
+}
+
+export async function deletePolicy(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(policySections).where(eq(policySections.id, id));
+  revalidatePath("/policies");
+  redirect("/admin/policies");
+}
+
+export async function saveResource(formData: FormData) {
+  await requireAdmin();
+  const raw = formObject(formData);
+  raw.isPublished = formData.get("isPublished") === "true";
+  const parsed = resourceSchema.parse(raw);
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(resources).set(parsed).where(eq(resources.id, id));
+  else await database.insert(resources).values(parsed);
+  revalidatePath("/resources");
+  redirect("/admin/resources");
+}
+
+export async function deleteResource(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(resources).where(eq(resources.id, id));
+  revalidatePath("/resources");
+  redirect("/admin/resources");
+}
+
+export async function saveTestimonial(formData: FormData) {
+  await requireAdmin();
+  const raw = formObject(formData);
+  raw.isPublished = formData.get("isPublished") === "true";
+  const parsed = testimonialSchema.parse(raw);
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(testimonials).set(parsed).where(eq(testimonials.id, id));
+  else await database.insert(testimonials).values(parsed);
+  revalidatePath("/about");
+  redirect("/admin/testimonials");
+}
+
+export async function deleteTestimonial(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(testimonials).where(eq(testimonials.id, id));
+  revalidatePath("/about");
+  redirect("/admin/testimonials");
+}
+
+export async function saveTuition(formData: FormData) {
+  await requireAdmin();
+  const raw = formObject(formData);
+  raw.isActive = formData.get("isActive") === "true";
+  const parsed = tuitionSchema.parse(raw);
+  const values = {
+    termName: parsed.termName,
+    dueDateLabel: parsed.dueDateLabel,
+    lessonRates: {
+      "30": parsed.rate30,
+      "45": parsed.rate45,
+      "60": parsed.rate60
+    },
+    festivalFee: String(parsed.festivalFee),
+    lateFee: String(parsed.lateFee),
+    bookFeePreset: String(parsed.bookFeePreset),
+    paymentInstructions: parsed.paymentInstructions,
+    isActive: parsed.isActive,
+    updatedAt: new Date()
+  };
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(tuitionSettings).set(values).where(eq(tuitionSettings.id, id));
+  else await database.insert(tuitionSettings).values(values);
+  revalidatePath("/tuition");
+  redirect("/admin/tuition");
+}
+
+export async function deleteTuition(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(tuitionSettings).where(eq(tuitionSettings.id, id));
+  revalidatePath("/tuition");
+  redirect("/admin/tuition");
+}
+
+export async function updateLeadStatus(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  const status = String(formData.get("status") ?? "new") as "new" | "contacted" | "waitlist" | "enrolled" | "archived";
+  if (id) await needDb().update(leads).set({ status, updatedAt: new Date() }).where(eq(leads.id, id));
+  revalidatePath("/admin/leads");
+  redirect("/admin/leads");
+}

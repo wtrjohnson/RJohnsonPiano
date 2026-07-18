@@ -171,7 +171,7 @@ export const seedTuitionSettings = [
   },
   {
     termName: "Winter Term",
-    dueDateLabel: "January 2",
+    dueDateLabel: "January 3",
     lessonRates: { "30": 58, "45": 82, "60": 105 },
     festivalFee: "35",
     lateFee: "20",
@@ -181,7 +181,17 @@ export const seedTuitionSettings = [
   },
   {
     termName: "Spring Term",
-    dueDateLabel: "March 22",
+    dueDateLabel: "March 20",
+    lessonRates: { "30": 58, "45": 82, "60": 105 },
+    festivalFee: "35",
+    lateFee: "20",
+    bookFeePreset: "0",
+    paymentInstructions: `Payment is due by bank transfer. Zelle is preferred; use ${studioInfo.zelle}.`,
+    isActive: true
+  },
+  {
+    termName: "Summer Term",
+    dueDateLabel: "May 29",
     lessonRates: { "30": 58, "45": 82, "60": 105 },
     festivalFee: "35",
     lateFee: "20",

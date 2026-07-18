@@ -1,20 +1,28 @@
-import { PageShell } from "@/components/page-shell";
-import { ReceiptCalculator } from "@/components/receipt-calculator";
-import { getTuitionSettings } from "@/lib/content";
+import Link from "next/link";
 
-export default async function TuitionPage() {
-  const terms = await getTuitionSettings();
+const tuitionOptions = [
+  ["School-Aged Student Tuition", "/tuition/school-age-students"],
+  ["Festival Payments", "/tuition/festival-payments"],
+  ["Adult Tuition", "/tuition/adult-students"]
+];
+
+export default function TuitionPage() {
   return (
-    <>
-      <PageShell eyebrow="Tuition receipt" title="Calculate a printable semester lesson receipt.">
-        <p>
-          Enter the details from your lesson contract to estimate the amount due. This calculator does not collect payment
-          or save receipt information.
-        </p>
-      </PageShell>
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <ReceiptCalculator terms={terms} />
-      </section>
-    </>
+    <section className="bg-white">
+      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
+        <header className="border-b-2 border-black pb-8">
+          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Tuition</p>
+          <h1 className="mt-2 text-4xl font-black leading-[1.08] tracking-[0.01em] text-black sm:text-5xl">Choose a payment calculator.</h1>
+        </header>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {tuitionOptions.map(([title, href]) => (
+            <Link key={href} href={href} className="group flex min-h-[180px] flex-col justify-between rounded-tr-[52px] border-2 border-studioBlue bg-white p-6 text-black transition hover:bg-studioBlue hover:text-white">
+              <h2 className="text-2xl font-black leading-tight">{title}</h2>
+              <span className="mt-8 text-sm font-black uppercase tracking-[0.12em]">Open calculator</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

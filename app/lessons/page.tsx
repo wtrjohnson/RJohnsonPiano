@@ -72,7 +72,7 @@ export default function LessonsPage() {
         </div>
       </section>
 
-      <section className="border-y-2 border-black bg-studioBlue py-14 text-white">
+      <section id="school-age-students" className="scroll-mt-[110px] border-y-2 border-black bg-studioBlue py-14 text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-sm font-black uppercase tracking-[0.12em]">School-Age Study</p>

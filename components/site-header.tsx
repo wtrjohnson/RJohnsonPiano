@@ -6,10 +6,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const nav = [
-  ["Lessons", "/lessons"],
   ["About", "/about"],
   ["Calendar", "/events"],
   ["Contact", "/contact"]
+];
+
+const lessonLinks = [
+  ["School-Age Students", "/lessons#school-age-students"],
+  ["Adult Students", "/lessons#adult-lessons"],
+  ["Tuition", "/tuition"]
 ];
 
 const resourceLinks = [
@@ -22,6 +27,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [isScrolled, setIsScrolled] = useState(false);
+  const [lessonsOpen, setLessonsOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
 
   useEffect(() => {
@@ -76,7 +82,43 @@ export function SiteHeader() {
             className="absolute right-6 top-7 flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-visible text-[17px] font-medium sm:right-10 sm:text-[19px]"
             aria-label="Main navigation"
           >
-            {nav.slice(0, 3).map(([label, href]) => (
+            <div
+              className="relative shrink-0"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setLessonsOpen(false);
+                }
+              }}
+              onFocus={() => setLessonsOpen(true)}
+              onMouseEnter={() => setLessonsOpen(true)}
+              onMouseLeave={() => setLessonsOpen(false)}
+            >
+              <button
+                type="button"
+                className="px-3 py-2 text-black transition hover:text-studioBlue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-studioBlue sm:px-5"
+                aria-haspopup="true"
+                aria-expanded={lessonsOpen}
+              >
+                Lessons
+              </button>
+              <div
+                className={`absolute left-0 top-full z-50 min-w-[230px] border-2 border-black bg-white p-2 transition ${
+                  lessonsOpen ? "visible opacity-100" : "invisible opacity-0"
+                }`}
+              >
+                {lessonLinks.map(([label, href]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setLessonsOpen(false)}
+                    className="block px-4 py-3 text-base font-semibold text-black transition hover:bg-studioBlue hover:text-white"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            {nav.slice(0, 2).map(([label, href]) => (
               <Link
                 key={href}
                 href={href}
@@ -121,7 +163,7 @@ export function SiteHeader() {
                 ))}
               </div>
             </div>
-            {nav.slice(3).map(([label, href]) => (
+            {nav.slice(2).map(([label, href]) => (
               <Link
                 key={href}
                 href={href}

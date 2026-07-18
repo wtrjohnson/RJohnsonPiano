@@ -42,7 +42,7 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
 
-  if (pathname === "/hero-lab") {
+  if (pathname === "/hero-lab" || pathname.startsWith("/admin")) {
     return null;
   }
 

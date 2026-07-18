@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { studioInfo } from "@/lib/seed-data";
 
@@ -19,6 +22,9 @@ const familyLinks = [
 ];
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <footer className="no-print border-t-2 border-black bg-studioBlue text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_0.7fr_0.9fr_1.3fr] lg:px-8">

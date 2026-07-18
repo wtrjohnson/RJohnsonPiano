@@ -31,7 +31,7 @@ export const eventSchema = z.object({
   title: z.string().min(3),
   description: z.string().optional(),
   category: z.string().min(2),
-  location: z.string().min(2),
+  location: z.string().optional(),
   startAt: z.string().min(1),
   endAt: z.string().optional(),
   externalUrl: z.string().optional(),

@@ -25,13 +25,20 @@ async function main() {
     throw new Error("DATABASE_URL is required to seed Neon.");
   }
   const db = drizzle(neon(process.env.DATABASE_URL));
-  await db.insert(blogPosts).values(seedBlogPosts).onConflictDoNothing();
-  await db.insert(events).values(seedEvents).onConflictDoNothing();
-  await db.insert(policySections).values(seedPolicies).onConflictDoNothing();
-  await db.insert(resources).values(seedResources).onConflictDoNothing();
-  await db.insert(testimonials).values(seedTestimonials).onConflictDoNothing();
-  await db.insert(tuitionSettings).values(seedTuitionSettings).onConflictDoNothing();
+  await seedIfEmpty(db, blogPosts, seedBlogPosts);
+  await seedIfEmpty(db, events, seedEvents);
+  await seedIfEmpty(db, policySections, seedPolicies);
+  await seedIfEmpty(db, resources, seedResources);
+  await seedIfEmpty(db, testimonials, seedTestimonials);
+  await seedIfEmpty(db, tuitionSettings, seedTuitionSettings);
   console.log("Seeded piano studio content.");
+}
+
+async function seedIfEmpty(database: ReturnType<typeof drizzle>, table: any, values: any[]) {
+  const existing = await database.select().from(table).limit(1);
+  if (existing.length === 0) {
+    await database.insert(table).values(values).onConflictDoNothing();
+  }
 }
 
 main().catch((error) => {

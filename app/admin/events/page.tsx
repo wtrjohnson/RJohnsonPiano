@@ -86,7 +86,7 @@ function EventEditor({ event, canSave }: { event?: any; canSave: boolean }) {
             <TextInput name="category" label="Category" defaultValue={event?.category ?? "Studio"} />
           </div>
           <TextArea name="description" label="Description" rows={6} defaultValue={event?.description} required={false} />
-          <TextInput name="location" label="Location" defaultValue={event?.location ?? "Piano Studio of Rene Johnson"} />
+          <TextInput name="location" label="Location" defaultValue={event?.location ?? ""} required={false} />
           <div className="grid gap-5 md:grid-cols-2">
             <TextInput name="startAt" label="Starts" type="datetime-local" defaultValue={dateTimeValue(event?.startAt)} />
             <TextInput name="endAt" label="Ends" type="datetime-local" defaultValue={dateTimeValue(event?.endAt)} required={false} />

@@ -63,6 +63,7 @@ export async function saveEvent(formData: FormData) {
   const values = {
     ...parsed,
     description: parsed.description ?? "",
+    location: parsed.location ?? "",
     externalUrl: parsed.externalUrl || null,
     startAt: new Date(parsed.startAt),
     endAt: parsed.endAt ? new Date(parsed.endAt) : null,

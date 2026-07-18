@@ -80,7 +80,7 @@ export default function AboutPage() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
           <div className="relative overflow-hidden rounded-t-[72px] bg-white">
             <Image
-              src="/Piano photo.jpg"
+              src="/rene-johnson.jpg"
               alt="Rene Johnson"
               width={900}
               height={900}

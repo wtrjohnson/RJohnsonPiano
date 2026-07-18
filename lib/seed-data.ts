@@ -1,4 +1,5 @@
 import { importedBlogPosts } from "./imported-blog-posts";
+import { studioEventLocation } from "./event-options";
 
 export const studioInfo = {
   teacher: "Rene Johnson, NCTM",
@@ -18,7 +19,7 @@ export const seedEvents = [
     description:
       "Students are encouraged to take summer lessons to maintain skills and get a head start on Fall Festival pieces.",
     category: "Lessons",
-    location: studioInfo.studioName,
+    location: studioEventLocation.address,
     startAt: new Date("2026-06-22T14:00:00Z"),
     endAt: new Date("2026-08-20T15:00:00Z"),
     externalUrl: "",
@@ -28,7 +29,7 @@ export const seedEvents = [
     title: "Fall Tuition Due",
     description: "Fall tuition is due August 15.",
     category: "Tuition",
-    location: studioInfo.studioName,
+    location: studioEventLocation.address,
     startAt: new Date("2026-08-15T10:30:00Z"),
     endAt: new Date("2026-08-16T03:59:00Z"),
     externalUrl: "",
@@ -38,7 +39,7 @@ export const seedEvents = [
     title: "Fall Lessons",
     description: "Fall semester weekly lessons begin.",
     category: "Lessons",
-    location: studioInfo.studioName,
+    location: studioEventLocation.address,
     startAt: new Date("2026-08-31T14:00:00Z"),
     endAt: new Date("2026-12-17T16:00:00Z"),
     externalUrl: "",
@@ -48,7 +49,7 @@ export const seedEvents = [
     title: "Fall Recital",
     description: "Studio recital for private lesson students.",
     category: "Recital",
-    location: studioInfo.studioName,
+    location: studioEventLocation.address,
     startAt: new Date("2026-11-10T23:15:00Z"),
     endAt: new Date("2026-11-11T00:15:00Z"),
     externalUrl: "",
@@ -58,7 +59,7 @@ export const seedEvents = [
     title: "Theory Mastery Day",
     description: "Required written and aural theory test sponsored by Virginia State Music Teachers Association.",
     category: "Festival",
-    location: studioInfo.studioName,
+    location: studioEventLocation.address,
     startAt: new Date("2027-02-13T14:00:00Z"),
     endAt: new Date("2027-02-13T22:00:00Z"),
     externalUrl: "",

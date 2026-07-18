@@ -54,6 +54,38 @@ export function TextArea({
   );
 }
 
+export function SelectInput({
+  name,
+  label,
+  defaultValue,
+  options,
+  required = true
+}: {
+  name: string;
+  label: string;
+  defaultValue?: string | null;
+  options: readonly string[];
+  required?: boolean;
+}) {
+  return (
+    <label className="grid gap-1 text-sm font-medium">
+      {label}
+      <select
+        name={name}
+        defaultValue={defaultValue ?? options[0] ?? ""}
+        required={required}
+        className="border-2 border-black bg-white px-4 py-3 text-base font-semibold text-black outline-none focus:border-studioBlue"
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function SaveButton({ label = "Save" }: { label?: string }) {
   return <button className="studio-button w-fit px-4 py-3 text-sm">{label}</button>;
 }

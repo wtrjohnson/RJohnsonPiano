@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { eventCategoryOptions } from "@/lib/event-options";
 
 type EventItem = {
   id?: number;
@@ -20,7 +21,12 @@ const allEventsFilter = "All events";
 
 export function EventSchedule({ events }: { events: EventItem[] }) {
   const [selectedCategory, setSelectedCategory] = useState(allEventsFilter);
-  const categories = useMemo(() => [allEventsFilter, ...Array.from(new Set(events.map((event) => event.category))).sort()], [events]);
+  const categories = useMemo(() => {
+    const customCategories = Array.from(new Set(events.map((event) => event.category))).filter(
+      (category) => !eventCategoryOptions.includes(category as (typeof eventCategoryOptions)[number])
+    );
+    return [allEventsFilter, ...eventCategoryOptions, ...customCategories.sort()];
+  }, [events]);
   const filteredEvents = useMemo(
     () => (selectedCategory === allEventsFilter ? events : events.filter((event) => event.category === selectedCategory)),
     [events, selectedCategory]
@@ -29,12 +35,12 @@ export function EventSchedule({ events }: { events: EventItem[] }) {
 
   return (
     <section className="bg-white">
-      <div className="relative mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:grid lg:grid-cols-[112px_minmax(0,64rem)] lg:gap-10 lg:px-8">
         {events.length ? (
           <>
-            <aside className="mb-8 border-2 border-black bg-white p-3 lg:absolute lg:right-full lg:top-14 lg:mr-2 lg:mb-0 lg:w-28 2xl:mr-8 2xl:w-56 2xl:p-4">
-              <div className="lg:sticky lg:top-[118px]">
-                <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Filter Events</p>
+            <aside className="mb-8 border-2 border-black bg-white p-3 lg:sticky lg:top-[94px] lg:mb-0 lg:self-start">
+              <div>
+                <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Filter</p>
                 <div className="mt-4 grid gap-2">
                   {categories.map((category) => (
                     <button

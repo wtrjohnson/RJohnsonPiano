@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { deleteEvent, saveEvent } from "@/app/actions/admin";
-import { TextArea, TextInput } from "@/components/admin/admin-form";
+import { SelectInput, TextArea, TextInput } from "@/components/admin/admin-form";
 import { Checkbox, EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
+import { LocationPresetInput } from "@/components/admin/location-preset-input";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
+import { eventCategoryOptions } from "@/lib/event-options";
 import { requireAdmin } from "@/lib/auth";
 import { getAllEvents } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
@@ -83,10 +85,10 @@ function EventEditor({ event, canSave }: { event?: any; canSave: boolean }) {
 
           <div className="grid gap-5 md:grid-cols-2">
             <TextInput name="title" label="Title" defaultValue={event?.title} />
-            <TextInput name="category" label="Category" defaultValue={event?.category ?? "Studio"} />
+            <SelectInput name="category" label="Category" defaultValue={event?.category ?? "Studio"} options={eventCategoryOptions} />
           </div>
           <TextArea name="description" label="Description" rows={6} defaultValue={event?.description} required={false} />
-          <TextInput name="location" label="Location" defaultValue={event?.location ?? ""} required={false} />
+          <LocationPresetInput defaultValue={event?.location ?? ""} />
           <div className="grid gap-5 md:grid-cols-2">
             <TextInput name="startAt" label="Starts" type="datetime-local" defaultValue={dateTimeValue(event?.startAt)} />
             <TextInput name="endAt" label="Ends" type="datetime-local" defaultValue={dateTimeValue(event?.endAt)} required={false} />

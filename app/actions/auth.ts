@@ -2,18 +2,18 @@
 
 import { redirect } from "next/navigation";
 import { createAdminSession, createDevSession, createMagicLink, signOutAdmin, verifyMagicLink } from "@/lib/auth";
-import { env, hasDatabase } from "@/lib/env";
+import { env, hasDatabase, isApprovedAdminEmail } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 
 export async function requestAdminLink(formData: FormData) {
   const login = String(formData.get("email") ?? "").trim();
   if (env.adminAccessCode && login === env.adminAccessCode) {
-    await createAdminSession(env.teacherEmail);
+    await createAdminSession(env.adminEmails[0] ?? env.teacherEmail);
     redirect("/admin");
   }
 
   const email = login.toLowerCase();
-  if (email !== env.teacherEmail.toLowerCase()) {
+  if (!isApprovedAdminEmail(email)) {
     redirect("/admin/login?sent=1");
   }
   const url = await createMagicLink(email);

@@ -1,13 +1,29 @@
+const teacherEmail = process.env.TEACHER_EMAIL ?? "r@renej.us";
+
+function parseEmailList(value: string | undefined, fallbackEmail: string) {
+  const emails = value
+    ?.split(/[,\n;]/)
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
+  return Array.from(new Set([...(emails ?? []), fallbackEmail.toLowerCase()]));
+}
+
 export const env = {
   databaseUrl: process.env.DATABASE_URL,
   resendApiKey: process.env.RESEND_API_KEY,
   authSecret: process.env.AUTH_SECRET ?? "local-dev-secret-change-me",
   adminAccessCode: process.env.ADMIN_ACCESS_CODE,
-  teacherEmail: process.env.TEACHER_EMAIL ?? "r@renej.us",
+  teacherEmail,
+  adminEmails: parseEmailList(process.env.ADMIN_EMAILS, teacherEmail),
   notificationEmail: process.env.NOTIFICATION_EMAIL ?? "r@renej.us",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
 };
 
 export function hasDatabase() {
   return Boolean(env.databaseUrl);
+}
+
+export function isApprovedAdminEmail(email: string) {
+  return env.adminEmails.includes(email.trim().toLowerCase());
 }

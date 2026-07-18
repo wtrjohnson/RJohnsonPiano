@@ -134,13 +134,14 @@ function getSiteUrlHealth(): HealthItem {
 function getNotificationEmailHealth(): HealthItem {
   const hasNotificationEmail = Boolean(env.notificationEmail);
   const hasTeacherEmail = Boolean(env.teacherEmail);
+  const adminEmailCount = env.adminEmails.length;
 
   if (!hasNotificationEmail || !hasTeacherEmail) {
     return {
       label: "Admin email routing",
       status: "error",
       summary: "Missing email setting",
-      detail: "Set TEACHER_EMAIL and NOTIFICATION_EMAIL."
+      detail: "Set TEACHER_EMAIL, ADMIN_EMAILS, and NOTIFICATION_EMAIL."
     };
   }
 
@@ -148,6 +149,6 @@ function getNotificationEmailHealth(): HealthItem {
     label: "Admin email routing",
     status: "ok",
     summary: env.notificationEmail,
-    detail: `Teacher login email is ${env.teacherEmail}.`
+    detail: `${adminEmailCount} approved admin ${adminEmailCount === 1 ? "email" : "emails"} configured. Notification email is ${env.notificationEmail}.`
   };
 }

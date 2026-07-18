@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { adminSessions, magicLinks } from "@/db/schema";
-import { env } from "@/lib/env";
+import { env, isApprovedAdminEmail } from "@/lib/env";
 
 const cookieName = "rj_admin_session";
 
@@ -32,7 +32,8 @@ export async function createMagicLink(email: string) {
 }
 
 export async function verifyMagicLink(email: string, token: string) {
-  if (!db) return email.toLowerCase() === env.teacherEmail.toLowerCase();
+  if (!isApprovedAdminEmail(email)) return false;
+  if (!db) return true;
   const [link] = await db
     .select()
     .from(magicLinks)
@@ -86,7 +87,7 @@ export async function getAdminEmail() {
 
 export async function requireAdmin() {
   const email = await getAdminEmail();
-  if (!email || email.toLowerCase() !== env.teacherEmail.toLowerCase()) {
+  if (!email || !isApprovedAdminEmail(email)) {
     redirect("/admin/login");
   }
   return email;

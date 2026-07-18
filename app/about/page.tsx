@@ -1,7 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PageShell } from "@/components/page-shell";
-import { getTestimonials } from "@/lib/content";
 
 const credentials = [
   "Nationally Certified Teacher of Music, Permanent Professional, MTNA",
@@ -75,22 +73,14 @@ const backgroundGroups = [
   }
 ];
 
-export default async function AboutPage() {
-  const testimonials = await getTestimonials();
+export default function AboutPage() {
   return (
     <>
-      <PageShell eyebrow="About Rene" title="A nationally certified teacher with a joyful, complete approach to music learning.">
-        <p>
-          Rene Johnson, NCTM, teaches students to build musical literacy, technical confidence, expressive playing, and
-          disciplined practice habits through weekly lessons and studio performance opportunities.
-        </p>
-      </PageShell>
-
       <section className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
           <div className="relative overflow-hidden rounded-t-[72px] bg-white">
             <Image
-              src="/Studio.jpg_files/20240124_ReneJohnson_0007_web_square.jpg"
+              src="/Piano photo.jpg"
               alt="Rene Johnson"
               width={900}
               height={900}
@@ -105,12 +95,7 @@ export default async function AboutPage() {
             </h2>
             <div className="mt-6 space-y-4 text-lg font-medium leading-8 text-black/74">
               <p>
-                I want my students to love music and find joy in creating and sharing music with others throughout their
-                lives.
-              </p>
-              <p>
-                I hope that music will be something that sparks their imagination as they create different sounds and tell
-                stories through their music. I hope to instill that enjoyment with each student.
+                I want my students to love music and find joy in creating and sharing music with others throughout their lives. I hope that it will be something that sparks their imagination as they create different sounds and tell stories through their music. I hope to instill that enjoyment with each student.
               </p>
             </div>
           </div>
@@ -121,11 +106,6 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Professional Background</p>
-            <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">Training, certification, and service in the music community.</h2>
-            <p className="mt-5 text-lg font-medium leading-8 text-black/72">
-              Rene brings nationally recognized certification, active professional membership, and years of service to
-              students, families, teachers, churches, and local music organizations.
-            </p>
           </div>
           <div className="mt-10 grid gap-8 border-t-2 border-studioBlue/35 pt-8 lg:grid-cols-3">
             {backgroundGroups.map((group) => (
@@ -143,7 +123,7 @@ export default async function AboutPage() {
           <div className="space-y-5">
             <div className="relative overflow-hidden rounded-t-[56px]">
               <Image
-                src="/Studio.jpg_files/_DSC2627.jpg"
+                src="/piano-2.webp"
                 alt="Piano studio with lesson materials"
                 width={1200}
                 height={800}
@@ -152,7 +132,7 @@ export default async function AboutPage() {
             </div>
             <div className="relative overflow-hidden rounded-t-[56px]">
               <Image
-                src="/Studio.jpg_files/_DSC2624.jpg"
+                src="/Certificate.webp"
                 alt="Framed MTNA certification"
                 width={1200}
                 height={760}
@@ -162,7 +142,6 @@ export default async function AboutPage() {
           </div>
           <div>
             <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Leadership and Writing</p>
-            <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">A long record of helping music teachers, students, and programs grow.</h2>
             <div className="mt-9 space-y-10">
               <ResumeSection title="Leadership and Service">
                 <BulletList items={leadership} />
@@ -202,31 +181,6 @@ export default async function AboutPage() {
               projects, hiking, biking, travel, Spanish conversation, beginning Chinese, science fairs, reading, and the
               activities of her four sons.
             </p>
-            <p className="mt-5">
-              Learn more about MusicLink at{" "}
-              <Link href="https://www.musiclinkfoundation.org/" className="font-semibold text-studioBlue underline underline-offset-4">
-                musiclinkfoundation.org
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t-2 border-black bg-mist">
-        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Testimonials</p>
-          <h2 className="mt-3 text-3xl font-black leading-[1.08]">What families notice.</h2>
-          <div className="mt-8 grid gap-8 md:grid-cols-2">
-            {testimonials.slice(0, 4).map((testimonial) => (
-              <figure key={testimonial.name} className="border-t-2 border-studioBlue pt-5">
-                <blockquote className="text-lg font-medium leading-8 text-black/75">"{testimonial.quote}"</blockquote>
-                <figcaption className="mt-5 font-black">
-                  {testimonial.name}
-                  <span className="block text-sm font-medium text-black/62">{testimonial.role}</span>
-                </figcaption>
-              </figure>
-            ))}
           </div>
         </div>
       </section>

@@ -90,6 +90,13 @@ body {
   background: #fff;
 }
 
+.studio-card-right {
+  border: 2px solid rgb(var(--studio-blue));
+  border-top-right-radius: 44px;
+  background: #fff;
+  box-shadow: none;
+}
+
 .studio-button {
   display: inline-flex;
   align-items: center;
@@ -147,7 +154,30 @@ body {
     display: none !important;
   }
 
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-print-area,
+  .receipt-print-area * {
+    visibility: visible;
+  }
+
+  .receipt-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 0;
+    border-top-right-radius: 0;
+    padding: 0 !important;
+  }
+
   body {
     background: white;
+  }
+
+  @page {
+    margin: 0.6in;
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Printer, X } from "lucide-react";
 import { currency } from "@/lib/format";
@@ -15,6 +16,20 @@ type TuitionTerm = {
 };
 
 type CalculatorVariant = "school" | "festival" | "adult";
+
+type FestivalReceiptItem = {
+  festival: string;
+  termName: string;
+  fee: number;
+};
+
+const receiptStudio = {
+  name: "Piano Studio of Rene Johnson",
+  address: "3800 18th St N, Arlington, VA 22202",
+  email: "r@renej.us",
+  phone: "(703) 362-4699",
+  zelle: "r@renej.us or 703-362-4699"
+};
 
 const fallbackTerms: TuitionTerm[] = [
   {
@@ -56,7 +71,7 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_0.9fr]">
-      <form className="studio-card no-print grid gap-4 p-5">
+      <form className="studio-card-right no-print grid gap-4 p-5">
         <label className="grid gap-2 text-sm font-semibold">
           Student name
           <input value={studentName} onChange={(event) => setStudentName(event.target.value)} className="studio-input" />
@@ -106,7 +121,7 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
       <ReceiptShell
         title={variant === "adult" ? "Adult tuition receipt" : "School-age tuition receipt"}
         studentName={studentName}
-        term={term}
+        eyebrow={term ? `${term.termName} · Due ${term.dueDateLabel}` : undefined}
         notes={notes}
         total={totals.total}
       >
@@ -122,15 +137,15 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
   const [termIndex, setTermIndex] = useState(0);
   const [selectedFestival, setSelectedFestival] = useState(festivalOptions[0]);
   const [studentName, setStudentName] = useState("");
-  const [items, setItems] = useState<string[]>([]);
+  const [items, setItems] = useState<FestivalReceiptItem[]>([]);
   const [notes, setNotes] = useState("");
   const term = terms[termIndex] ?? terms[0];
   const fee = Number(term?.festivalFee ?? 0);
-  const total = items.length * fee;
+  const total = items.reduce((sum, item) => sum + item.fee, 0);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_0.9fr]">
-      <form className="studio-card no-print grid gap-4 p-5">
+      <form className="studio-card-right no-print grid gap-4 p-5">
         <label className="grid gap-2 text-sm font-semibold">
           Student name
           <input value={studentName} onChange={(event) => setStudentName(event.target.value)} className="studio-input" />
@@ -159,7 +174,16 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
         </div>
         <button
           type="button"
-          onClick={() => setItems((current) => [...current, selectedFestival])}
+          onClick={() =>
+            setItems((current) => [
+              ...current,
+              {
+                festival: selectedFestival,
+                termName: term?.termName ?? "Selected term",
+                fee
+              }
+            ])
+          }
           className="studio-button w-fit rounded-tr-[30px] px-4 py-3 text-sm"
         >
           Add to receipt
@@ -167,9 +191,11 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
         {items.length ? (
           <div className="grid gap-2">
             {items.map((item, index) => (
-              <div key={`${item}-${index}`} className="flex items-center justify-between gap-3 border-2 border-black/15 px-3 py-2 text-sm font-semibold">
-                <span>{item}</span>
-                <button type="button" onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove ${item}`}>
+              <div key={`${item.festival}-${item.termName}-${index}`} className="flex items-center justify-between gap-3 border-2 border-black/15 px-3 py-2 text-sm font-semibold">
+                <span>
+                  {item.festival} <span className="text-black/52">· {item.termName}</span>
+                </span>
+                <button type="button" onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove ${item.festival}`}>
                   <X size={16} />
                 </button>
               </div>
@@ -182,8 +208,12 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
         </label>
       </form>
 
-      <ReceiptShell title="Festival payment receipt" studentName={studentName} term={term} notes={notes} total={total}>
-        {items.length ? items.map((item, index) => <Line key={`${item}-${index}`} label={item} value={fee} />) : <Line label="No festivals selected" value={0} />}
+      <ReceiptShell title="Festival payment receipt" studentName={studentName} eyebrow="Festival registration fees" notes={notes} total={total}>
+        {items.length ? (
+          items.map((item, index) => <Line key={`${item.festival}-${item.termName}-${index}`} label={`${item.festival} · ${item.termName}`} value={item.fee} />)
+        ) : (
+          <Line label="No festivals selected" value={0} />
+        )}
       </ReceiptShell>
     </div>
   );
@@ -192,38 +222,57 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
 function ReceiptShell({
   title,
   studentName,
-  term,
+  eyebrow,
   notes,
   total,
   children
 }: {
   title: string;
   studentName: string;
-  term: TuitionTerm;
+  eyebrow?: string;
   notes: string;
   total: number;
   children: React.ReactNode;
 }) {
   return (
-    <section className="studio-card p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{title}</p>
-          <h2 className="mt-2 text-2xl font-black">{studentName || "Student"}</h2>
-          <p className="mt-1 text-sm font-medium text-black/62">
-            {term?.termName} · Due {term?.dueDateLabel}
-          </p>
+    <section className="studio-card-right receipt-print-area p-6 print:p-0">
+      <div className="flex items-start justify-between gap-6 border-b-2 border-black/12 pb-6">
+        <div className="flex items-start gap-4">
+          <Image src="/RJLogo.png" alt="Piano Studio of Rene Johnson logo" width={64} height={64} className="h-16 w-16 object-contain" />
+          <div>
+            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{receiptStudio.name}</p>
+            <p className="mt-2 text-sm font-semibold leading-6 text-black/66">{receiptStudio.address}</p>
+            <p className="text-sm font-semibold leading-6 text-black/66">
+              {receiptStudio.email} · {receiptStudio.phone}
+            </p>
+          </div>
         </div>
         <button type="button" onClick={() => window.print()} className="no-print border-2 border-studioBlue p-2 text-studioBlue" aria-label="Print receipt">
           <Printer size={20} />
         </button>
       </div>
+
+      <div className="grid gap-6 border-b-2 border-black/12 py-6 sm:grid-cols-2">
+        <div>
+          <p className="text-sm font-black uppercase tracking-[0.12em] text-black/48">Receipt for</p>
+          <h2 className="mt-2 text-2xl font-black">{studentName || "Student"}</h2>
+          {eyebrow ? <p className="mt-1 text-sm font-medium text-black/62">{eyebrow}</p> : null}
+        </div>
+        <div className="sm:text-right">
+          <p className="text-sm font-black uppercase tracking-[0.12em] text-black/48">Payment receipt</p>
+          <h3 className="mt-2 text-xl font-black">{title}</h3>
+          <p className="mt-1 text-sm font-medium text-black/62">{new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date())}</p>
+        </div>
+      </div>
+
       <dl className="mt-8 divide-y-2 divide-black/15 text-sm">{children}</dl>
       <div className="mt-6 flex items-center justify-between bg-studioBlue px-4 py-4 text-white">
         <span className="font-black">Total due</span>
         <span className="text-2xl font-black">{currency.format(total)}</span>
       </div>
-      <p className="mt-5 text-sm font-medium leading-6 text-black/70">{term?.paymentInstructions}</p>
+      <p className="mt-5 text-sm font-medium leading-6 text-black/70">
+        Preferred payment method is Zelle: {receiptStudio.zelle}. Please include the student name and what the payment is for.
+      </p>
       {notes ? <p className="mt-4 border-2 border-studioBlue p-3 text-sm font-medium text-black/70">{notes}</p> : null}
     </section>
   );

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getPageContent } from "@/lib/content";
 
 const credentials = [
   "Nationally Certified Teacher of Music, Permanent Professional, MTNA",
@@ -73,7 +74,9 @@ const backgroundGroups = [
   }
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const copy = await getPageContent("about");
+
   return (
     <>
       <section className="bg-white">
@@ -89,14 +92,10 @@ export default function AboutPage() {
             />
           </div>
           <div className="flex flex-col justify-center">
-            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">My Philosophy</p>
-            <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">
-              Music should spark imagination, confidence, and lifelong joy.
-            </h2>
+            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{copy.philosophyEyebrow}</p>
+            <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">{copy.philosophyTitle}</h2>
             <div className="mt-6 space-y-4 text-lg font-medium leading-8 text-black/74">
-              <p>
-                I want my students to love music and find joy in creating and sharing music with others throughout their lives. I hope that it will be something that sparks their imagination as they create different sounds and tell stories through their music. I hope to instill that enjoyment with each student.
-              </p>
+              <p>{copy.philosophyBody}</p>
             </div>
           </div>
         </div>
@@ -105,7 +104,7 @@ export default function AboutPage() {
       <section className="border-y-2 border-black bg-mist">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Professional Background</p>
+            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{copy.backgroundEyebrow}</p>
           </div>
           <div className="mt-10 grid gap-8 border-t-2 border-studioBlue/35 pt-8 lg:grid-cols-3">
             {backgroundGroups.map((group) => (

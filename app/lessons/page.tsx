@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
+import { getPageContent } from "@/lib/content";
 
 const privateLessonDetails = [
   "Read music from the very start",
@@ -28,14 +29,13 @@ const recitals = [
   ["Spring", "Late spring recital for all private lesson students with varied repertoire."]
 ];
 
-export default function LessonsPage() {
+export default async function LessonsPage() {
+  const copy = await getPageContent("lessons");
+
   return (
     <>
-      <PageShell eyebrow="Piano lessons" title="Lessons shaped around steady growth, confidence, and musical joy.">
-        <p>
-          Students work with Rene on the full craft of musicianship: reading, rhythm, technique, theory, sight-reading,
-          improvisation, collaboration, composition, and expressive repertoire.
-        </p>
+      <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle}>
+        <p>{copy.pageIntro}</p>
       </PageShell>
 
       <section className="bg-white">

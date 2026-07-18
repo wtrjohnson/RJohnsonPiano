@@ -8,6 +8,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
   varchar
 } from "drizzle-orm/pg-core";
 
@@ -48,6 +49,18 @@ export const policySections = pgTable("policy_sections", {
   sortOrder: integer("sort_order").default(0).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
 });
+
+export const pageContent = pgTable(
+  "page_content",
+  {
+    id: serial("id").primaryKey(),
+    pageKey: varchar("page_key", { length: 80 }).notNull(),
+    fieldKey: varchar("field_key", { length: 120 }).notNull(),
+    value: text("value").notNull().default(""),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+  },
+  (table) => [uniqueIndex("page_content_page_field_idx").on(table.pageKey, table.fieldKey)]
+);
 
 export const resources = pgTable("resources", {
   id: serial("id").primaryKey(),

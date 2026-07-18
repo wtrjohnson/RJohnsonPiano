@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getPageContent } from "@/lib/content";
 
 const tuitionOptions = [
   ["School-Aged Student Tuition", "/tuition/school-age-students"],
@@ -6,13 +7,15 @@ const tuitionOptions = [
   ["Adult Tuition", "/tuition/adult-students"]
 ];
 
-export default function TuitionPage() {
+export default async function TuitionPage() {
+  const copy = await getPageContent("tuition");
+
   return (
     <section className="bg-white">
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
         <header className="border-b-2 border-black pb-8">
-          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Tuition</p>
-          <h1 className="mt-2 text-4xl font-black leading-[1.08] tracking-[0.01em] text-black sm:text-5xl">Choose a payment calculator.</h1>
+          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{copy.pageEyebrow}</p>
+          <h1 className="mt-2 text-4xl font-black leading-[1.08] tracking-[0.01em] text-black sm:text-5xl">{copy.pageTitle}</h1>
         </header>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {tuitionOptions.map(([title, href]) => (

@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getAdminErrors, messageFromError, recordAdminError } from "@/lib/admin-error-log";
 import { getAdminHealthItems, type HealthItem, type HealthStatus } from "@/lib/admin-health";
 import { getAllEvents, getAllPosts, getLeads, getPolicies, getResources } from "@/lib/content";
+import { pageContentDefinitions } from "@/lib/page-content";
 
 type CountItem = {
   label: string;
@@ -31,7 +32,7 @@ export default async function AdminPage() {
         <h1 className="mt-2 text-4xl font-black leading-[1.08] tracking-[0.01em] text-black sm:text-5xl">Teacher Dashboard</h1>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {counts.map((item) => (
           <Link key={item.label} href={item.href} className="border-2 border-black bg-white p-5 transition hover:bg-studioBlue hover:text-white">
             <div className="flex items-start justify-between gap-3">
@@ -119,7 +120,8 @@ async function getDashboardCounts(): Promise<CountItem[]> {
     ["Events", "/admin/events", getAllEvents()],
     ["Policies", "/admin/policies", getPolicies()],
     ["Resources", "/admin/resources", getResources()],
-    ["Leads", "/admin/leads", getLeads()]
+    ["Leads", "/admin/leads", getLeads()],
+    ["Page text", "/admin/pages", Promise.resolve(pageContentDefinitions)]
   ] as const;
 
   const settled = await Promise.all(

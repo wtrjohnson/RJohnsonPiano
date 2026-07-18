@@ -1,14 +1,14 @@
 import { EventSchedule } from "@/components/events/event-schedule";
 import { PageShell } from "@/components/page-shell";
-import { getPublishedEvents } from "@/lib/content";
+import { getPageContent, getPublishedEvents } from "@/lib/content";
 
 export default async function EventsPage() {
-  const events = await getPublishedEvents();
+  const [events, copy] = await Promise.all([getPublishedEvents(), getPageContent("events")]);
 
   return (
     <>
-      <PageShell eyebrow="Studio dates" title="Important dates organized by studio term.">
-        <p>Use this list to review upcoming lessons, tuition dates, recitals, festivals, and other studio events.</p>
+      <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle}>
+        <p>{copy.pageIntro}</p>
       </PageShell>
 
       <EventSchedule

@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { blogPosts, events, leads, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
+import { blogPosts, events, leads, pageContent, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import { getPageContentDefinition } from "@/lib/page-content";
 import {
   blogPostSchema,
   eventSchema,
@@ -103,6 +104,54 @@ export async function deletePolicy(formData: FormData) {
   if (id) await needDb().delete(policySections).where(eq(policySections.id, id));
   revalidatePath("/policies");
   redirect("/admin/policies");
+}
+
+export async function savePageContent(formData: FormData) {
+  await requireAdmin();
+  const pageKey = String(formData.get("pageKey") ?? "");
+  const definition = getPageContentDefinition(pageKey);
+  if (!definition) throw new Error("Unknown editable page.");
+
+  const database = needDb();
+  for (const field of definition.fields) {
+    const rawValue = String(formData.get(field.key) ?? "").trim();
+    const value = rawValue || field.defaultValue;
+    if (value.length > field.maxLength) {
+      throw new Error(`${field.label} must be ${field.maxLength} characters or fewer.`);
+    }
+
+    await database
+      .insert(pageContent)
+      .values({
+        pageKey,
+        fieldKey: field.key,
+        value,
+        updatedAt: new Date()
+      })
+      .onConflictDoUpdate({
+        target: [pageContent.pageKey, pageContent.fieldKey],
+        set: {
+          value,
+          updatedAt: new Date()
+        }
+      });
+  }
+
+  revalidatePath(definition.path);
+  revalidatePath("/admin/pages");
+  redirect(`/admin/pages?page=${pageKey}`);
+}
+
+export async function resetPageContent(formData: FormData) {
+  await requireAdmin();
+  const pageKey = String(formData.get("pageKey") ?? "");
+  const definition = getPageContentDefinition(pageKey);
+  if (!definition) throw new Error("Unknown editable page.");
+
+  await needDb().delete(pageContent).where(eq(pageContent.pageKey, pageKey));
+  revalidatePath(definition.path);
+  revalidatePath("/admin/pages");
+  redirect(`/admin/pages?page=${pageKey}`);
 }
 
 export async function saveResource(formData: FormData) {

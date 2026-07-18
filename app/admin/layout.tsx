@@ -4,6 +4,7 @@ import { getAdminEmail } from "@/lib/auth";
 
 const nav = [
   ["Dashboard", "/admin"],
+  ["Page Text", "/admin/pages"],
   ["Blog", "/admin/blog"],
   ["Events", "/admin/events"],
   ["Policies", "/admin/policies"],

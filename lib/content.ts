@@ -4,11 +4,13 @@ import {
   blogPosts,
   events,
   leads,
+  pageContent,
   policySections,
   resources,
   testimonials,
   tuitionSettings
 } from "@/db/schema";
+import { getPageContentDefaults } from "@/lib/page-content";
 import {
   seedBlogPosts,
   seedEvents,
@@ -87,6 +89,23 @@ export async function getPublishedEventById(id: number) {
 export async function getPolicies() {
   if (!db) return seedPolicies;
   return db.select().from(policySections).orderBy(asc(policySections.sortOrder));
+}
+
+export async function getPageContent(pageKey: string) {
+  const defaults = getPageContentDefaults(pageKey);
+  if (!db) return defaults;
+  try {
+    const rows = await db.select().from(pageContent).where(eq(pageContent.pageKey, pageKey));
+    return rows.reduce(
+      (content, row) => ({
+        ...content,
+        [row.fieldKey]: row.value || defaults[row.fieldKey] || ""
+      }),
+      defaults
+    );
+  } catch {
+    return defaults;
+  }
 }
 
 export async function getResources() {

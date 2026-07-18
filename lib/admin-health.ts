@@ -19,10 +19,11 @@ export async function getAdminHealthItems(): Promise<HealthItem[]> {
   const database = await getDatabaseHealth();
   const resend = getResendHealth();
   const auth = getAuthHealth();
+  const accessCode = getAccessCodeHealth();
   const siteUrl = getSiteUrlHealth();
   const emailTarget = getNotificationEmailHealth();
 
-  return [database, resend, auth, siteUrl, emailTarget];
+  return [database, resend, auth, accessCode, siteUrl, emailTarget];
 }
 
 async function getDatabaseHealth(): Promise<HealthItem> {
@@ -87,6 +88,33 @@ function getAuthHealth(): HealthItem {
     status: "ok",
     summary: "Configured",
     detail: "AUTH_SECRET is set."
+  };
+}
+
+function getAccessCodeHealth(): HealthItem {
+  if (!env.adminAccessCode) {
+    return {
+      label: "Admin access code",
+      status: "warning",
+      summary: "Not configured",
+      detail: "Set ADMIN_ACCESS_CODE if you want a backup login code for the admin sign-in form."
+    };
+  }
+
+  if (env.adminAccessCode.length < 16) {
+    return {
+      label: "Admin access code",
+      status: "warning",
+      summary: "Configured but short",
+      detail: "Use a long, private value for ADMIN_ACCESS_CODE."
+    };
+  }
+
+  return {
+    label: "Admin access code",
+    status: "ok",
+    summary: "Configured",
+    detail: "The admin login form will accept the private access code as a backup sign-in method."
   };
 }
 

@@ -6,7 +6,13 @@ import { env, hasDatabase } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 
 export async function requestAdminLink(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const login = String(formData.get("email") ?? "").trim();
+  if (env.adminAccessCode && login === env.adminAccessCode) {
+    await createAdminSession(env.teacherEmail);
+    redirect("/admin");
+  }
+
+  const email = login.toLowerCase();
   if (email !== env.teacherEmail.toLowerCase()) {
     redirect("/admin/login?sent=1");
   }

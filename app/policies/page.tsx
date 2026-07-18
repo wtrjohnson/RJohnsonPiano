@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent, getPolicies } from "@/lib/content";
 
 export default async function PoliciesPage() {
@@ -14,7 +15,7 @@ export default async function PoliciesPage() {
               <p className="text-sm font-black tabular-nums leading-7 text-studioBlue">{String(policy.sortOrder).padStart(2, "0")}</p>
               <div>
                 <h2 className="text-2xl font-black leading-tight">{policy.title}</h2>
-                <p className="mt-3 text-lg font-medium leading-8 text-black/74">{policy.body}</p>
+                <RichTextContent html={policy.body} className="mt-3 text-lg font-medium leading-8 text-black/74" />
               </div>
             </article>
           ))}

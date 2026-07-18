@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { deleteResource, saveResource } from "@/app/actions/admin";
-import { SaveButton, TextArea, TextInput } from "@/components/admin/admin-form";
+import { SaveButton, TextInput } from "@/components/admin/admin-form";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { AdminDrawer, EditableRegion, VisualAdminPage, getNumericParam, itemId } from "@/components/admin/visual-editor";
+import { RichTextContent } from "@/components/rich-text-content";
 import { requireAdmin } from "@/lib/auth";
 import { getAllResources } from "@/lib/content";
 
@@ -45,7 +47,7 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
                     {resource.category} {resource.isPublished === false ? "· Draft" : ""}
                   </p>
                   <h3 className="mt-2 text-2xl font-black">{resource.title}</h3>
-                  {resource.description ? <p className="mt-3 font-medium leading-7 text-black/70">{resource.description}</p> : null}
+                  <RichTextContent html={resource.description} className="mt-3 font-medium leading-7 text-black/70" />
                   <Link href={resource.url} className="mt-5 inline-flex font-semibold text-studioBlue">
                     Resource link
                   </Link>
@@ -68,7 +70,7 @@ function ResourceForm({ resource }: { resource?: any }) {
         <TextInput name="category" label="Category" defaultValue={resource?.category ?? "Theory"} />
       </div>
       <TextInput name="url" label="URL" defaultValue={resource?.url} />
-      <TextArea name="description" label="Description" defaultValue={resource?.description} required={false} />
+      <RichTextEditor name="description" label="Description" defaultValue={resource?.description} minHeight="min-h-[220px]" />
       <TextInput name="sortOrder" label="Order" type="number" defaultValue={resource?.sortOrder ?? 0} />
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" name="isPublished" defaultChecked={resource?.isPublished ?? true} value="true" />

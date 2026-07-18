@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RichTextContent } from "@/components/rich-text-content";
 import { getPublishedEventById } from "@/lib/content";
 import { studioEventLocation } from "@/lib/event-options";
 import { formatDateTime } from "@/lib/format";
+import { plainTextFromRichText } from "@/lib/rich-text";
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,14 +17,14 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
   const mapQuery = getMapQuery(location);
   const googleCalendarUrl = getGoogleCalendarUrl({
     title: event.title,
-    description: event.description,
+    description: plainTextFromRichText(event.description),
     location: mapQuery,
     startAt,
     endAt
   });
   const icsUrl = getIcsUrl({
     title: event.title,
-    description: event.description,
+    description: plainTextFromRichText(event.description),
     location: mapQuery,
     startAt,
     endAt
@@ -71,7 +73,11 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
             <div className="pt-8">
               <h2 className="text-2xl font-black leading-tight">Details</h2>
-              <p className="mt-4 font-medium leading-8 text-black/75">{event.description || "Details will be added soon."}</p>
+              {event.description ? (
+                <RichTextContent html={event.description} className="mt-4 font-medium leading-8 text-black/75" />
+              ) : (
+                <p className="mt-4 font-medium leading-8 text-black/75">Details will be added soon.</p>
+              )}
               {"externalUrl" in event && event.externalUrl ? (
                 <Link href={event.externalUrl} className="studio-button mt-7 rounded-tr-[30px] px-4 py-3">
                   Event link

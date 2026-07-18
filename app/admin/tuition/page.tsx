@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { deleteTuition, saveTuition } from "@/app/actions/admin";
-import { TextArea, TextInput } from "@/components/admin/admin-form";
+import { TextInput } from "@/components/admin/admin-form";
 import { Checkbox, EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
+import { RichTextContent } from "@/components/rich-text-content";
 import { requireAdmin } from "@/lib/auth";
 import { getAllTuitionSettings } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
@@ -56,7 +58,7 @@ export default async function AdminTuitionPage({ searchParams }: { searchParams?
                       </div>
                     ))}
                   </dl>
-                  <p className="mt-5 max-w-3xl whitespace-pre-line text-sm font-medium leading-7 text-black/72">{term.paymentInstructions}</p>
+                  <RichTextContent html={term.paymentInstructions} className="mt-5 max-w-3xl text-sm font-medium leading-7 text-black/72" />
                   <p className="mt-4 text-sm font-semibold text-black/60">
                     Festival fee {currency.format(Number(term.festivalFee))} · Late fee {currency.format(Number(term.lateFee))} · Book fee preset{" "}
                     {currency.format(Number(term.bookFeePreset))}
@@ -101,7 +103,7 @@ function TuitionEditor({ term, canSave }: { term?: any; canSave: boolean }) {
             <TextInput name="lateFee" label="Late fee" type="number" defaultValue={term?.lateFee ?? 20} />
             <TextInput name="bookFeePreset" label="Book fee preset" type="number" defaultValue={term?.bookFeePreset ?? 0} />
           </div>
-          <TextArea name="paymentInstructions" label="Payment instructions" rows={8} defaultValue={term?.paymentInstructions} />
+          <RichTextEditor name="paymentInstructions" label="Payment instructions" defaultValue={term?.paymentInstructions} minHeight="min-h-[260px]" />
           <Checkbox name="isActive" label="Active" defaultChecked={term?.isActive ?? true} />
 
           <EditorActions

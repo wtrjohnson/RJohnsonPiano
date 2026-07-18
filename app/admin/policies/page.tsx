@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { deletePolicy, savePolicy } from "@/app/actions/admin";
-import { TextArea, TextInput } from "@/components/admin/admin-form";
+import { TextInput } from "@/components/admin/admin-form";
 import { EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
+import { RichTextContent } from "@/components/rich-text-content";
 import { requireAdmin } from "@/lib/auth";
 import { getPolicies } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
@@ -45,7 +47,7 @@ export default async function AdminPoliciesPage({ searchParams }: { searchParams
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.12em] text-studioBlue">Order {policy.sortOrder}</p>
                   <h2 className="mt-2 text-2xl font-black leading-tight">{policy.title}</h2>
-                  <p className="mt-4 max-w-3xl whitespace-pre-line font-medium leading-7 text-black/70">{policy.body}</p>
+                  <RichTextContent html={policy.body} className="mt-4 max-w-3xl font-medium leading-7 text-black/70" />
                 </div>
                 <Link href={editHref} className="studio-button h-fit w-fit gap-2 rounded-t-[30px] px-4 py-3 text-sm">
                   <Pencil size={16} />
@@ -76,7 +78,7 @@ function PolicyEditor({ policy, canSave }: { policy?: any; canSave: boolean }) {
             <TextInput name="title" label="Title" defaultValue={policy?.title} />
             <TextInput name="sortOrder" label="Order" type="number" defaultValue={policy?.sortOrder ?? 0} />
           </div>
-          <TextArea name="body" label="Policy text" rows={12} defaultValue={policy?.body} />
+          <RichTextEditor name="body" label="Policy text" defaultValue={policy?.body} />
 
           <EditorActions
             canSave={canSave}

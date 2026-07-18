@@ -3,34 +3,42 @@
 import { Bold, ImageIcon, Italic, LinkIcon, List, ListOrdered, Plus, RemoveFormatting, Underline } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const textSizes = [
-  { label: "Normal", value: "3" },
-  { label: "Small", value: "2" },
-  { label: "Large", value: "5" },
-  { label: "Huge", value: "6" }
-];
-
 export function RichTextEditor({
   name,
   label,
-  defaultValue
+  defaultValue,
+  minHeight = "min-h-[320px]",
+  maxLength,
+  onChange
 }: {
   name: string;
   label: string;
   defaultValue?: string | null;
+  minHeight?: string;
+  maxLength?: number;
+  onChange?: (value: string) => void;
 }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(onChange);
   const [html, setHtml] = useState(defaultValue ?? "");
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     if (editorRef.current && editorRef.current.innerHTML !== (defaultValue ?? "")) {
       editorRef.current.innerHTML = defaultValue ?? "";
     }
+    setHtml(defaultValue ?? "");
+    onChangeRef.current?.(defaultValue ?? "");
   }, [defaultValue]);
 
   function syncHtml() {
-    setHtml(editorRef.current?.innerHTML ?? "");
+    const nextHtml = editorRef.current?.innerHTML ?? "";
+    setHtml(nextHtml);
+    onChangeRef.current?.(nextHtml);
   }
 
   function runCommand(command: string, value?: string) {
@@ -64,8 +72,8 @@ export function RichTextEditor({
 
   return (
     <div className="grid gap-2">
-      <input type="hidden" name={name} value={html} />
-      <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{label}</p>
+      <input type="hidden" name={name} value={html} maxLength={maxLength} />
+      {label ? <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{label}</p> : null}
       <div className="flex flex-wrap items-center gap-2 border-2 border-black bg-white p-2">
         <ToolbarButton label="Bold" onClick={() => runCommand("bold")}>
           <Bold size={16} />
@@ -76,18 +84,6 @@ export function RichTextEditor({
         <ToolbarButton label="Underline" onClick={() => runCommand("underline")}>
           <Underline size={16} />
         </ToolbarButton>
-        <select
-          aria-label="Text size"
-          onChange={(event) => runCommand("fontSize", event.target.value)}
-          defaultValue="3"
-          className="h-10 border-2 border-black bg-white px-2 text-sm font-black"
-        >
-          {textSizes.map((size) => (
-            <option key={size.value} value={size.value}>
-              {size.label}
-            </option>
-          ))}
-        </select>
         <label className="flex h-10 items-center gap-2 border-2 border-black bg-white px-2 text-sm font-black">
           Color
           <input
@@ -134,7 +130,7 @@ export function RichTextEditor({
         aria-label={label}
         onInput={syncHtml}
         onBlur={syncHtml}
-        className="prose-studio min-h-[420px] border-2 border-black bg-white px-4 py-4 text-lg font-medium leading-8 text-black/76 outline-none focus:border-studioBlue [&_img]:my-6 [&_img]:max-w-full"
+        className={`prose-studio ${minHeight} border-2 border-black bg-white px-4 py-4 text-lg font-medium leading-8 text-black/76 outline-none focus:border-studioBlue [&_img]:my-6 [&_img]:max-w-full`}
         suppressContentEditableWarning
       />
     </div>

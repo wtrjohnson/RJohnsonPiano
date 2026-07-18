@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import type { PageContentField } from "@/lib/page-content";
 
 export function PageContentFields({ fields, values }: { fields: PageContentField[]; values: Record<string, string> }) {
@@ -22,7 +23,7 @@ function CountedField({ field, defaultValue }: { field: PageContentField; defaul
   }`;
 
   return (
-    <label className="grid gap-2">
+    <div className="grid gap-2">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{field.label}</span>
@@ -33,10 +34,17 @@ function CountedField({ field, defaultValue }: { field: PageContentField; defaul
         </span>
       </div>
       {field.type === "textarea" ? (
-        <textarea name={field.key} value={value} onChange={(event) => setValue(event.target.value)} maxLength={field.maxLength} rows={5} className={`${inputClass} leading-7`} />
+        <RichTextEditor
+          name={field.key}
+          label=""
+          defaultValue={defaultValue}
+          maxLength={field.maxLength}
+          minHeight="min-h-[220px]"
+          onChange={setValue}
+        />
       ) : (
         <input name={field.key} value={value} onChange={(event) => setValue(event.target.value)} maxLength={field.maxLength} className={inputClass} />
       )}
-    </label>
+    </div>
   );
 }

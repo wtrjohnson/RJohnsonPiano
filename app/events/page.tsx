@@ -1,5 +1,6 @@
 import { EventSchedule } from "@/components/events/event-schedule";
 import { PageShell } from "@/components/page-shell";
+import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent, getPublishedEvents } from "@/lib/content";
 
 export default async function EventsPage() {
@@ -8,7 +9,7 @@ export default async function EventsPage() {
   return (
     <>
       <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle}>
-        <p>{copy.pageIntro}</p>
+        <RichTextContent html={copy.pageIntro} />
       </PageShell>
 
       <EventSchedule

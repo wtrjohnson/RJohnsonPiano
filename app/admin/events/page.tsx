@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { deleteEvent, saveEvent } from "@/app/actions/admin";
-import { SelectInput, TextArea, TextInput } from "@/components/admin/admin-form";
+import { SelectInput, TextInput } from "@/components/admin/admin-form";
 import { Checkbox, EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
 import { LocationPresetInput } from "@/components/admin/location-preset-input";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
+import { RichTextContent } from "@/components/rich-text-content";
 import { eventCategoryOptions } from "@/lib/event-options";
 import { requireAdmin } from "@/lib/auth";
 import { getAllEvents } from "@/lib/content";
@@ -52,7 +54,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams?:
                     <p className="mt-1 text-sm font-semibold text-black/60">
                       {event.category} {event.isPublished === false ? "· Draft" : ""}
                     </p>
-                    {event.description ? <p className="mt-2 font-medium leading-7 text-black/70">{event.description}</p> : null}
+                    <RichTextContent html={event.description} className="mt-2 line-clamp-3 font-medium leading-7 text-black/70" />
                     <Link href={`/events/${id ?? index + 1}`} className="mt-4 inline-flex text-sm font-black uppercase tracking-[0.12em] text-black/48 hover:text-studioBlue">
                       Public view
                     </Link>
@@ -87,7 +89,7 @@ function EventEditor({ event, canSave }: { event?: any; canSave: boolean }) {
             <TextInput name="title" label="Title" defaultValue={event?.title} />
             <SelectInput name="category" label="Category" defaultValue={event?.category ?? "Studio"} options={eventCategoryOptions} />
           </div>
-          <TextArea name="description" label="Description" rows={6} defaultValue={event?.description} required={false} />
+          <RichTextEditor name="description" label="Description" defaultValue={event?.description} minHeight="min-h-[240px]" />
           <LocationPresetInput defaultValue={event?.location ?? ""} />
           <div className="grid gap-5 md:grid-cols-2">
             <TextInput name="startAt" label="Starts" type="datetime-local" defaultValue={dateTimeValue(event?.startAt)} />

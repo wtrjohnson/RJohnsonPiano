@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent } from "@/lib/content";
 
 const credentials = [
@@ -94,9 +95,7 @@ export default async function AboutPage() {
           <div className="flex flex-col justify-center">
             <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{copy.philosophyEyebrow}</p>
             <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">{copy.philosophyTitle}</h2>
-            <div className="mt-6 space-y-4 text-lg font-medium leading-8 text-black/74">
-              <p>{copy.philosophyBody}</p>
-            </div>
+            <RichTextContent html={copy.philosophyBody} className="mt-6 space-y-4 text-lg font-medium leading-8 text-black/74" />
           </div>
         </div>
       </section>

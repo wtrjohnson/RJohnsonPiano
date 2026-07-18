@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
+import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent } from "@/lib/content";
 
 const privateLessonDetails = [
@@ -35,7 +36,7 @@ export default async function LessonsPage() {
   return (
     <>
       <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle}>
-        <p>{copy.pageIntro}</p>
+        <RichTextContent html={copy.pageIntro} />
       </PageShell>
 
       <section className="bg-white">

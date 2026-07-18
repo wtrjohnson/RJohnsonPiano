@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { eventCategoryOptions } from "@/lib/event-options";
+import { plainTextFromRichText } from "@/lib/rich-text";
 
 type EventItem = {
   id?: number;
@@ -105,18 +106,20 @@ function EventRow({ event, href }: { event: EventItem; href: string }) {
   const showEndDate = endAt && endAt.toDateString() !== startAt.toDateString();
 
   return (
-    <Link href={href} className="grid gap-5 py-7 transition hover:bg-black/[0.025] sm:grid-cols-[150px_1fr]">
+    <article className="grid gap-5 py-7 transition hover:bg-black/[0.025] sm:grid-cols-[150px_1fr]">
       <DateCard date={startAt} />
       <div className="border-l-4 border-studioBlue pl-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h3 className="text-2xl font-black leading-tight">{event.title}</h3>
           <p className="text-xs font-black uppercase tracking-[0.12em] text-black/48">{event.category}</p>
         </div>
-        {event.description ? <p className="mt-3 font-medium leading-7 text-black/70">{event.description}</p> : null}
+        {event.description ? <p className="mt-3 font-medium leading-7 text-black/70">{plainTextFromRichText(event.description)}</p> : null}
         {showEndDate ? <p className="mt-3 text-sm font-semibold text-black/58">Through {dateLabel(endAt)}</p> : null}
-        <p className="mt-4 text-sm font-black uppercase tracking-[0.12em] text-black/48">View details</p>
+        <Link href={href} className="mt-4 inline-flex text-sm font-black uppercase tracking-[0.12em] text-black/48 hover:text-studioBlue">
+          View details
+        </Link>
       </div>
-    </Link>
+    </article>
   );
 }
 

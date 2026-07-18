@@ -25,6 +25,11 @@ body {
   margin-bottom: 1rem;
 }
 
+.prose-studio [style*="font-size"],
+.prose-studio font[size] {
+  font-size: inherit !important;
+}
+
 .prose-studio h2,
 .prose-studio h3 {
   margin-top: 2rem;

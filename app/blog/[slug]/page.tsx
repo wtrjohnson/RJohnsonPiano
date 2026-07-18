@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RichTextContent } from "@/components/rich-text-content";
 import { inferBlogTopic } from "@/lib/blog-topics";
 import { getPostBySlug, getPublishedPosts } from "@/lib/content";
 import { dateFormatter } from "@/lib/format";
@@ -9,7 +10,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const [post, posts] = await Promise.all([getPostBySlug(slug), getPublishedPosts()]);
   if (!post) notFound();
-  const isHtml = post.body.trim().startsWith("<");
   const topic = inferBlogTopic(post);
   const relatedPosts = posts
     .filter((candidate) => candidate.slug !== post.slug && inferBlogTopic(candidate) === topic)
@@ -33,13 +33,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <Image src={post.imageUrl} alt="" width={1200} height={760} className="h-auto w-full object-cover" />
           </div>
         ) : null}
-        <div className="prose-studio mt-10 text-lg font-medium leading-8 text-black/76">
-          {isHtml ? (
-            <div dangerouslySetInnerHTML={{ __html: post.body }} />
-          ) : (
-            post.body.split("\n").map((paragraph) => (paragraph.trim() ? <p key={paragraph}>{paragraph}</p> : null))
-          )}
-        </div>
+        <RichTextContent html={post.body} className="mt-10 text-lg font-medium leading-8 text-black/76" />
         {relatedPosts.length ? (
           <section className="mt-14 border-t-2 border-black pt-8">
             <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Related {topic}</p>

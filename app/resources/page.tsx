@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
+import { RichTextContent } from "@/components/rich-text-content";
 import { getResources } from "@/lib/content";
 
 export default async function ResourcesPage() {
@@ -9,11 +10,14 @@ export default async function ResourcesPage() {
       <PageShell eyebrow="Theory resources" title="Useful links and materials for current students." />
       <section className="mx-auto grid max-w-5xl gap-4 px-4 py-14 sm:px-6 md:grid-cols-2 lg:px-8">
         {resources.map((resource) => (
-          <Link key={resource.title} href={resource.url} className="studio-card block p-5 transition hover:-translate-y-1">
+          <article key={resource.title} className="studio-card block p-5">
             <p className="text-sm font-black text-studioBlue">{resource.category}</p>
             <h2 className="mt-2 text-xl font-black">{resource.title}</h2>
-            <p className="mt-3 font-medium leading-7 text-black/70">{resource.description}</p>
-          </Link>
+            <RichTextContent html={resource.description} className="mt-3 font-medium leading-7 text-black/70" />
+            <Link href={resource.url} className="studio-button mt-5 rounded-tr-[30px] px-4 py-3 text-sm">
+              Open resource
+            </Link>
+          </article>
         ))}
       </section>
     </>

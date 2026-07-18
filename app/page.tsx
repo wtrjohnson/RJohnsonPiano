@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { RichTextContent } from "@/components/rich-text-content";
 import { getTestimonials } from "@/lib/content";
 
 const heroCards = [
@@ -259,7 +260,9 @@ export default async function HomePage() {
                 key={testimonial.name}
                 className="studio-offset-shadow flex min-h-[260px] flex-col justify-between rounded-t-[62px] border-2 border-studioBlue bg-white px-6 pb-5 pt-12 text-center text-black"
               >
-                <blockquote className="text-sm font-semibold leading-7 text-black/74">"{testimonial.quote}"</blockquote>
+                <blockquote className="text-sm font-semibold leading-7 text-black/74">
+                  <RichTextContent html={testimonial.quote} />
+                </blockquote>
                 <figcaption className="mx-auto mt-6 w-fit rounded-t-[32px] bg-studioBlue px-5 pb-2 pt-4 text-base font-medium leading-none text-white">
                   {testimonial.name}
                   <span className="mt-1 block text-xs font-medium text-white/82">{testimonial.role}</span>

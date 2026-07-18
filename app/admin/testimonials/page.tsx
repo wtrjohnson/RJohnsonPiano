@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { deleteTestimonial, saveTestimonial } from "@/app/actions/admin";
-import { TextArea, TextInput } from "@/components/admin/admin-form";
+import { TextInput } from "@/components/admin/admin-form";
 import { Checkbox, EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
+import { RichTextContent } from "@/components/rich-text-content";
 import { requireAdmin } from "@/lib/auth";
 import { getAllTestimonials } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
@@ -47,7 +49,9 @@ export default async function AdminTestimonialsPage({ searchParams }: { searchPa
             return (
               <article key={testimonial.name} className="grid gap-5 py-8 transition hover:bg-black/[0.025] sm:grid-cols-[1fr_auto]">
                 <figure>
-                  <blockquote className="max-w-3xl text-xl font-medium leading-8 text-black/75">"{testimonial.quote}"</blockquote>
+                  <blockquote className="max-w-3xl text-xl font-medium leading-8 text-black/75">
+                    <RichTextContent html={testimonial.quote} />
+                  </blockquote>
                   <figcaption className="mt-4 font-black">
                     {testimonial.name}
                     <span className="block text-sm font-medium text-black/62">
@@ -84,7 +88,7 @@ function TestimonialEditor({ testimonial, canSave }: { testimonial?: any; canSav
             <TextInput name="name" label="Name" defaultValue={testimonial?.name} />
             <TextInput name="role" label="Role" defaultValue={testimonial?.role} />
           </div>
-          <TextArea name="quote" label="Quote" rows={8} defaultValue={testimonial?.quote} />
+          <RichTextEditor name="quote" label="Quote" defaultValue={testimonial?.quote} minHeight="min-h-[240px]" />
           <TextInput name="sortOrder" label="Order" type="number" defaultValue={testimonial?.sortOrder ?? 0} />
           <Checkbox name="isPublished" label="Published" defaultChecked={testimonial?.isPublished ?? true} />
 

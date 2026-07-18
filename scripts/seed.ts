@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
+import { loadEnvConfig } from "@next/env";
 import {
   blogPosts,
   events,
@@ -16,6 +17,8 @@ import {
   seedTestimonials,
   seedTuitionSettings
 } from "../lib/seed-data";
+
+loadEnvConfig(process.cwd());
 
 async function main() {
   if (!process.env.DATABASE_URL) {

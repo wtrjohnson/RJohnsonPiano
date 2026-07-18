@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { getPublishedEvents } from "@/lib/content";
-import { formatDateTime } from "@/lib/format";
 
 type EventItem = {
   id?: number;
@@ -59,13 +58,17 @@ export default async function EventsPage() {
 }
 
 function EventRow({ event, href }: { event: EventItem; href: string }) {
+  const startAt = new Date(event.startAt);
   const endAt = event.endAt ? new Date(event.endAt) : null;
+  const showEndDate = endAt && endAt.toDateString() !== startAt.toDateString();
 
   return (
-    <Link href={href} className="grid gap-4 py-7 transition hover:bg-black/[0.025] sm:grid-cols-[190px_1fr]">
-      <div>
-        <p className="text-sm font-black text-studioBlue">{formatDateTime(event.startAt)}</p>
-        {endAt ? <p className="mt-2 text-xs font-black uppercase tracking-[0.12em] text-black/48">Ends {formatDateTime(endAt)}</p> : null}
+    <Link href={href} className="grid gap-5 py-7 transition hover:bg-black/[0.025] sm:grid-cols-[150px_1fr]">
+      <div className="w-[112px] bg-black/[0.08] px-3 py-4 text-center text-black">
+        <p className="text-xl font-medium uppercase leading-none">{monthLabel(startAt)}</p>
+        <p className="mt-4 text-5xl font-light leading-none">{startAt.getDate()}</p>
+        <div className="mx-auto mt-3 h-px w-full bg-black/14" />
+        <p className="mt-3 text-base font-medium leading-none">{timeLabel(startAt)}</p>
       </div>
       <div className="border-l-4 border-studioBlue pl-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -73,6 +76,7 @@ function EventRow({ event, href }: { event: EventItem; href: string }) {
           <p className="text-xs font-black uppercase tracking-[0.12em] text-black/48">{event.category}</p>
         </div>
         {event.description ? <p className="mt-3 font-medium leading-7 text-black/70">{event.description}</p> : null}
+        {showEndDate ? <p className="mt-3 text-sm font-semibold text-black/58">Through {dateLabel(endAt)}</p> : null}
         <p className="mt-4 text-sm font-black uppercase tracking-[0.12em] text-black/48">View details</p>
       </div>
     </Link>
@@ -117,4 +121,16 @@ function getTermSortValue(term: string, firstEvent?: EventItem) {
   const academicYear = firstDate.getMonth() >= 5 ? firstDate.getFullYear() : firstDate.getFullYear() - 1;
   const termIndex = termOrder.indexOf(term as (typeof termOrder)[number]);
   return academicYear * 10 + (termIndex === -1 ? termOrder.length : termIndex);
+}
+
+function monthLabel(date: Date) {
+  return new Intl.DateTimeFormat("en-US", { month: "short" }).format(date);
+}
+
+function timeLabel(date: Date) {
+  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(date);
+}
+
+function dateLabel(date: Date) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date);
 }

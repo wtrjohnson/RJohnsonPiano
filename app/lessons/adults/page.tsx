@@ -17,8 +17,15 @@ export default function AdultLessonsPage() {
     <>
       <PageShell eyebrow="Adult piano lessons" title="A thoughtful place to begin, return, or keep growing.">
         <p>
-          Lessons may be in person or online and cover all aspects of music instruction from beginning to early advanced.
-          Adults are welcome to participate in recitals, but it is not required.
+          If this is a lifetime goal of yours or you want a new hobby or something challenging or different in your life,
+          now is a great time to take lessons as an adult. We will cover all aspects of music instruction from beginning
+          to early advanced and it will be personalized to you. Adults are welcome to participate in recitals, but it is
+          not required. All of the adults in the studio gather about twice a year to play for and encourage each other.
+          Themes are chosen by the students and then we develop a program.
+        </p>
+        <p>
+          Early morning hours before work are available or lesson times during the work or school day. Much research is
+          available about the cognitive benefits of music study—-and of course, there is much joy in making music!
         </p>
       </PageShell>
 
@@ -37,20 +44,6 @@ export default function AdultLessonsPage() {
           <div className="flex flex-col justify-center">
             <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Adult Study</p>
             <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">Lessons shaped around your goals, pace, and musical interests.</h2>
-            <div className="mt-6 space-y-4 text-lg font-medium leading-8 text-black/74">
-              <p>
-                If piano study is a lifetime goal, a new hobby, or something challenging and different in your life, now
-                is a great time to take lessons as an adult.
-              </p>
-              <p>
-                Adult students gather about twice each year to play for and encourage each other. The gatherings include
-                performances by students on themes chosen by the group, such as "Dreams" and "Music from Movies,"
-                listening activities to recognize classical music, reports on composers, and usually some food.
-              </p>
-              <p>
-                Early morning hours before work are available, as well as lesson times during the work or school day.
-              </p>
-            </div>
             <Link href="/contact" className="studio-button mt-7 rounded-t-[38px] px-5 py-3 text-xl">
               Ask about adult lessons
             </Link>

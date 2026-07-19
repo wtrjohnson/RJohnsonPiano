@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
-import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent } from "@/lib/content";
 
 const privateLessonDetails = [
@@ -16,11 +15,13 @@ const privateLessonDetails = [
 ];
 
 const festivals = [
-  ["Fall Festival", "Contemporary music. Optional."],
-  ["Theory Mastery Day", "VMTA graded theory tests up to level 12. Required for all students except primer level."],
-  ["Bach/Baroque Festival", "Music by Bach or other 1600-1750 composers. Usually by invitation after several years of study."],
-  ["Composition Contests", "Students may enter NVMTA composition events and PTA Reflections."],
-  ["Sonata Festival", "A spring NVMTA event. Rene usually registers the top 10 best prepared students. Optional."]
+  ["Fall Festival", "emphasizes Contemporary music. I usually register the top 10 best prepared students for this event."],
+  ["Theory Mastery Day", "has graded tests up to level 12. These are provided from VMTA and required for all of my students except for primer level."],
+  ["Piano Ensemble Festival", "is for duets/trios. Optional."],
+  ["Piano Concertos", "are played on two pianos (available in the studio)."],
+  ["Bach/Baroque Festival/Competition", "is for music by Bach or other composers who lived from 1600-1750. This is an option usually after at least three years of piano study and by invitation."],
+  ["Composition Contests", "One of the NVMTA Composition contest winners is chosen each year to have their piece orchestrated by the McLean Symphony. There are also some $$ prizes. I also encourage students to participate in the PTA Reflections Contest."],
+  ["Sonata Festival", "is sponsored by NVMTA and is held in the Spring. I usually register the top 10 best prepared students for this event. (optional)"]
 ];
 
 const recitals = [
@@ -34,9 +35,7 @@ export default async function LessonsPage() {
 
   return (
     <>
-      <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle}>
-        <RichTextContent html={copy.pageIntro} />
-      </PageShell>
+      <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle} />
 
       <section className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
@@ -151,8 +150,9 @@ export default async function LessonsPage() {
           <div className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-2">
             {festivals.map(([title, body]) => (
               <article key={title} className="border-t-2 border-white pt-4">
-                <h3 className="text-xl font-black">{title}</h3>
-                <p className="mt-2 font-medium leading-7 text-white/84">{body}</p>
+                <p className="font-medium leading-7 text-white/84">
+                  <strong className="font-black text-white">{title}</strong> {body}
+                </p>
               </article>
             ))}
           </div>

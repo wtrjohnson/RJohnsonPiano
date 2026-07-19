@@ -312,3 +312,11 @@ export async function updateLeadStatus(formData: FormData) {
   revalidatePath("/admin/leads");
   redirect("/admin/leads");
 }
+
+export async function deleteLead(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(leads).where(eq(leads.id, id));
+  revalidatePath("/admin/leads");
+  redirect("/admin/leads");
+}

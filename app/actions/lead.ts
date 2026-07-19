@@ -32,27 +32,23 @@ export async function submitLead(_: LeadState, formData: FormData): Promise<Lead
   const contact = parsed.data;
   const subject = contact.subject === "other" ? contact.otherSubject?.trim() || "Other" : subjectLabels[contact.subject];
   const fullName = `${contact.firstName} ${contact.lastName}`.trim();
-  const enrichedMessage = [
-    contact.studentType ? `Who lessons are for: ${contact.studentType}` : "",
-    contact.childAge ? `Child age/adult note: ${contact.childAge}` : "",
+  const schedulingNotes = [
     contact.referralSource ? `How they heard about Rene: ${contact.referralSource}` : "",
     contact.hasPiano ? `Piano/keyboard access: ${contact.hasPiano}` : "",
-    contact.experience ? `Experience: ${contact.experience}` : "",
-    contact.goals ? `Goals: ${contact.goals}` : "",
-    contact.message ? `Message: ${contact.message}` : ""
+    contact.goals ? `Goals: ${contact.goals}` : ""
   ]
     .filter(Boolean)
     .join("\n\n");
   const lead = {
     studentName: fullName,
-    parentName: "",
+    parentName: contact.studentType ?? "",
     email: contact.email,
     phone: "",
     ageOrGrade: contact.childAge ?? "",
     lessonInterest: subject,
     experienceLevel: contact.experience || "Contact form",
-    schedulingNotes: contact.goals ?? "",
-    message: enrichedMessage
+    schedulingNotes,
+    message: contact.message
   };
 
   if (db) {

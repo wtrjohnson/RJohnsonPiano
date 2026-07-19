@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const nav = [
   ["About", "/about"],
@@ -27,6 +27,7 @@ const resourceLinks = [
 export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const scrollSentinelRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [lessonsOpen, setLessonsOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
@@ -37,10 +38,15 @@ export function SiteHeader() {
       return;
     }
 
-    const onScroll = () => setIsScrolled(window.scrollY > 32);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const sentinel = scrollSentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsScrolled(!entry.isIntersecting);
+    });
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, [isHome]);
 
   if (pathname === "/hero-lab" || pathname.startsWith("/admin")) {
@@ -51,21 +57,20 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="no-print fixed left-0 top-0 z-50 w-full bg-white transition-all duration-300">
+      {isHome ? <div ref={scrollSentinelRef} className="absolute left-0 top-8 h-px w-px" aria-hidden="true" /> : null}
+      <header className="no-print fixed left-0 top-0 z-50 w-full transform-gpu bg-white will-change-transform">
         <div className="relative h-[94px] w-full">
           <Link
             href="/"
-            className={`absolute left-6 flex items-center gap-3 text-black transition-all duration-300 sm:left-10 ${
-              isCondensed ? "top-[23px]" : "top-[39px]"
-            }`}
+            className="absolute left-6 top-[23px] flex items-center gap-3 text-black sm:left-10"
             aria-label="Piano Studio of Rene Johnson home"
           >
             <span
-              className={`relative shrink-0 transition-all duration-300 ${
-                isCondensed ? "h-12 w-12" : "h-[90px] w-[90px]"
+              className={`relative h-[90px] w-[90px] shrink-0 origin-top-left transform-gpu transition-transform duration-300 ease-out will-change-transform ${
+                isCondensed ? "translate-y-0 scale-[0.533]" : "translate-y-4 scale-100"
               }`}
             >
-              <Image src="/RJLogo.png" alt="Piano Studio of Rene Johnson logo" fill priority sizes={isCondensed ? "48px" : "90px"} />
+              <Image src="/RJLogo.png" alt="Piano Studio of Rene Johnson logo" fill priority sizes="90px" />
             </span>
             <span
               className={`pointer-events-none absolute left-[60px] top-1/2 hidden w-[190px] -translate-y-1/2 font-black leading-tight transition-opacity duration-200 sm:block ${

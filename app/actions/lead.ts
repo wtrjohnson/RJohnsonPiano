@@ -13,7 +13,7 @@ export type LeadState = {
 };
 
 const subjectLabels: Record<string, string> = {
-  lessons: "Lessons",
+  lessons: "Piano Lessons",
   availability: "Availability",
   tuition: "Tuition",
   policies: "Studio policies",
@@ -32,16 +32,27 @@ export async function submitLead(_: LeadState, formData: FormData): Promise<Lead
   const contact = parsed.data;
   const subject = contact.subject === "other" ? contact.otherSubject?.trim() || "Other" : subjectLabels[contact.subject];
   const fullName = `${contact.firstName} ${contact.lastName}`.trim();
+  const enrichedMessage = [
+    contact.studentType ? `Who lessons are for: ${contact.studentType}` : "",
+    contact.childAge ? `Child age/adult note: ${contact.childAge}` : "",
+    contact.referralSource ? `How they heard about Rene: ${contact.referralSource}` : "",
+    contact.hasPiano ? `Piano/keyboard access: ${contact.hasPiano}` : "",
+    contact.experience ? `Experience: ${contact.experience}` : "",
+    contact.goals ? `Goals: ${contact.goals}` : "",
+    contact.message ? `Message: ${contact.message}` : ""
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const lead = {
     studentName: fullName,
     parentName: "",
     email: contact.email,
     phone: "",
-    ageOrGrade: "",
+    ageOrGrade: contact.childAge ?? "",
     lessonInterest: subject,
-    experienceLevel: "Contact form",
-    schedulingNotes: "",
-    message: contact.message
+    experienceLevel: contact.experience || "Contact form",
+    schedulingNotes: contact.goals ?? "",
+    message: enrichedMessage
   };
 
   if (db) {

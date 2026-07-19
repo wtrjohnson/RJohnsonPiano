@@ -12,8 +12,8 @@ const nav = [
 ];
 
 const lessonLinks = [
-  ["School-Age Students", "/lessons#school-age-students"],
-  ["Adult Students", "/lessons#adult-lessons"],
+  ["School-Age Students", "/lessons"],
+  ["Adult Students", "/lessons/adults"],
   ["Tuition", "/tuition"]
 ];
 

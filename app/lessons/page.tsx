@@ -6,19 +6,18 @@ import { getPageContent } from "@/lib/content";
 
 const privateLessonDetails = [
   "Read music from the very start",
-  "Build rhythm and pulse",
+  "Build rhythm skills",
   "Review technique and theory through weekly assignments",
   "Practice sight-reading at every lesson",
   "Improvise using sight-reading, technique, and theory skills",
   "Learn music from all eras",
-  "Explore collaboration and composition"
+  "Explore collaboration and composition",
+  "Prepare for upcoming performances and festivals"
 ];
 
 const festivals = [
-  ["Fall Festival", "Contemporary music. Rene usually registers the top 10 best prepared students."],
+  ["Fall Festival", "Contemporary music. Optional."],
   ["Theory Mastery Day", "VMTA graded theory tests up to level 12. Required for all students except primer level."],
-  ["Piano Ensemble Festival", "Duets and trios. Optional."],
-  ["Piano Concertos", "Concertos played on two pianos, available in the studio."],
   ["Bach/Baroque Festival", "Music by Bach or other 1600-1750 composers. Usually by invitation after several years of study."],
   ["Composition Contests", "Students may enter NVMTA composition events and PTA Reflections."],
   ["Sonata Festival", "A spring NVMTA event. Rene usually registers the top 10 best prepared students. Optional."]
@@ -26,7 +25,7 @@ const festivals = [
 
 const recitals = [
   ["Fall", "Late October or early November for all private lesson students, usually with one contemporary and one historical memorized piece."],
-  ["Winter", "For students participating in Bach/Baroque or preparing music by Bach or another Baroque composer."],
+  ["Winter", "For students participating in Bach/Baroque Festival/Competition or preparing music by Bach or another Baroque composer."],
   ["Spring", "Late spring recital for all private lesson students with varied repertoire."]
 ];
 
@@ -59,15 +58,7 @@ export default async function LessonsPage() {
             >
               Weekly private lessons for school-age students, with 30-minute lessons for ages 8 and under, plus 45- and
               60-minute options. Students also participate in class lessons, recitals, and NVMTA events throughout the
-              year.
-            </LessonPath>
-            <LessonPath
-              title="Adult Lessons"
-              cta="Adult lesson options"
-              href="#adult-lessons"
-            >
-              In-person or online lessons for adults, from beginning through early advanced study. Lessons are tailored
-              to each adult student’s goals, schedule, pace, and musical interests.
+              year, including 3-5 class lessons and 2-3 recitals.
             </LessonPath>
           </div>
         </div>
@@ -82,7 +73,7 @@ export default async function LessonsPage() {
             </h2>
             <p className="mt-5 text-lg font-medium leading-8 text-white/88">
               School-age students meet weekly with Rene for instruction on all aspects of music. They are grouped by age
-              and ability for class lessons about six times each year and perform in two to three recitals annually.
+              and ability for class lessons 3-5 times each year and perform in two to three recitals annually.
             </p>
           </div>
         </div>
@@ -118,7 +109,7 @@ export default async function LessonsPage() {
                 build skills that support their private study.
               </p>
               <p>
-                Classes are formed with age and ability in mind and meet on Saturday afternoons five to six times during
+                Classes are formed with age and ability in mind and meet on Saturday afternoons 3-5 times during
                 the school year.
               </p>
             </InfoSection>
@@ -156,9 +147,6 @@ export default async function LessonsPage() {
               <p className="text-sm font-black uppercase tracking-[0.12em]">Festivals</p>
               <h2 className="mt-3 text-3xl font-black leading-[1.08]">NVMTA events help students prepare, perform, and grow.</h2>
             </div>
-            <Link href="https://www.nvmta.org/event-overview/" className="inline-flex rounded-t-[30px] bg-white px-4 py-3 font-semibold leading-none text-studioBlue">
-              NVMTA Event Overview
-            </Link>
           </div>
           <div className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-2">
             {festivals.map(([title, body]) => (
@@ -171,40 +159,6 @@ export default async function LessonsPage() {
         </div>
       </section>
 
-      <section id="adult-lessons" className="bg-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
-          <div className="relative overflow-hidden rounded-t-[64px] border-2 border-studioBlue">
-            <Image
-              src="/Piano photo.jpg"
-              alt="Grand piano interior"
-              width={1200}
-              height={785}
-              className="h-full min-h-[420px] w-full object-cover"
-            />
-          </div>
-          <div className="flex flex-col justify-center">
-            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Adult Piano Lessons</p>
-            <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">A thoughtful place to begin, return, or keep growing.</h2>
-            <div className="mt-6 space-y-4 text-lg font-medium leading-8 text-black/74">
-              <p>
-                If piano study is a lifetime goal, a new hobby, or something challenging and different in your life, now
-                is a great time to take lessons as an adult.
-              </p>
-              <p>
-                Lessons may be in person or online and cover all aspects of music instruction from beginning to early
-                advanced. Adults are welcome to participate in recitals, but it is not required.
-              </p>
-              <p>
-                Adult students gather about twice each year to play for and encourage each other. Early morning hours
-                before work are available, as well as lesson times during the work or school day.
-              </p>
-            </div>
-            <Link href="/contact" className="studio-button mt-7 rounded-t-[38px] px-5 py-3 text-xl">
-              Ask about adult lessons
-            </Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

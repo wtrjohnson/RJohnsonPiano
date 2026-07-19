@@ -71,13 +71,13 @@ export const seedPolicies = [
   {
     title: "Attendance and Missed Lessons",
     body:
-      "Regular weekly lesson attendance is expected for school-age students. If a student is sick, please notify the studio as soon as possible and do not attend in person. A virtual lesson, swap list, recorded assignment review, or parent consultation may be available. There are no make-ups or refunds for missed lessons, class lessons, recitals, or events. Adult students may choose weekly or flexible term scheduling when availability allows.",
+      "Regular weekly lesson attendance is expected for school-age students.\n\nIf a student is sick, please notify the studio as soon as possible and do not attend in person. A virtual lesson, swap list, recorded assignment review, or parent consultation may be available.\n\nThere are no make-ups or refunds for missed lessons, class lessons, recitals, or events. Adult students may choose weekly or flexible term scheduling when availability allows.",
     sortOrder: 1
   },
   {
     title: "Tuition",
     body:
-      "Tuition is paid by semester via bank transfer, with Zelle preferred. Due dates are Fall Term August 15, Winter Term January 2, Spring Term March 22, and Summer Term June 1. Tuition includes lessons, class lessons, recitals, piano maintenance, continuing education, and teacher preparation time for NVMTA events. Festival fees, competitions, and books are billed separately. Late payments are charged an additional $20, and returned checks are charged $35.",
+      "Tuition is paid by semester via bank transfer, with Zelle preferred.\n\nDue dates are Fall Term August 15, Winter Term January 3, Spring Term March 20, and Summer Term May 29.\n\nTuition includes lessons, class lessons, recitals, piano maintenance, continuing education, and teacher preparation time for NVMTA events. Festival fees, competitions, and books are billed separately.\n\nLate payments are charged an additional $20, and returned checks are charged $35.",
     sortOrder: 2
   },
   {
@@ -114,19 +114,11 @@ export const seedPolicies = [
 
 export const seedResources = [
   {
-    title: "NVMTA Event Overview",
-    description: "Overview of Northern Virginia Music Teachers Association events.",
-    url: "https://www.nvmta.org/event-overview/",
-    category: "Festivals",
-    sortOrder: 1,
-    isPublished: true
-  },
-  {
     title: "Theory Resources for Students",
     description: "Placeholder for migrated theory worksheets, links, and student practice materials.",
     url: "https://www.rjohnsonpiano.com/",
     category: "Theory",
-    sortOrder: 2,
+    sortOrder: 1,
     isPublished: true
   }
 ];

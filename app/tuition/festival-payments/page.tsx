@@ -19,7 +19,7 @@ export default async function FestivalPaymentsPage() {
           </h1>
           <div className="mt-5 max-w-3xl space-y-4 text-lg font-medium leading-8 text-black/72">
             <p>Please select which festival or festivals your student will participate in this term.</p>
-            <p>If your student will participate in multiple festivals this term, select the first and add it to the receipt. Then select the second and add it, and so on.</p>
+            <p>If your student will participate in more than one festival, please complete one receipt at a time.</p>
           </div>
         </header>
 

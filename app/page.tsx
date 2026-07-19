@@ -6,8 +6,8 @@ import { getTestimonials } from "@/lib/content";
 
 const heroCards = [
   ["School-Aged Lessons", "Learn More", "/lessons"],
-  ["Adult Lessons", "Learn More", "/lessons"],
-  ["Studio Calendar", "View Here", "/events"]
+  ["Adult Lessons", "Learn More", "/lessons/adults"],
+  ["What Families Say", "Read More", "#testimonials"]
 ];
 
 const heroLab = {
@@ -17,7 +17,7 @@ const heroLab = {
   copy: { x: 40, y: 328, w: 318, h: 145, font: 21, line: 1.35, weight: 500 },
   button1: { x: 40, y: 508, w: 229, h: 56, font: 25, radius: 38 },
   button2: { x: 40, y: 592, w: 164, h: 54, font: 25, radius: 36 },
-  piano: { x: 456, y: 94, w: 894, h: 604, objectX: 50, objectY: 50 },
+  piano: { x: 500, y: 94, w: 850, h: 604, objectX: 50, objectY: 50 },
   badge: { x: 1208, y: 558, w: 140, h: 140 },
   band: { x: 0, y: 810, w: 1436, h: 254 },
   card1: { x: 355, y: 854, w: 214, h: 163, radius: 62, font: 22, buttonFont: 25 },
@@ -251,7 +251,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t-2 border-black bg-white py-16">
+      <section id="testimonials" className="scroll-mt-[110px] border-t-2 border-black bg-white py-16">
         <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">What families say</p>
           <div className="mt-8 grid gap-8 md:grid-cols-3">

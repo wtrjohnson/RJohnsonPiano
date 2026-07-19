@@ -1,4 +1,4 @@
-export const eventCategoryOptions = ["Lessons", "Tuition", "Recital", "Festival", "Studio"] as const;
+export const eventCategoryOptions = ["Lessons", "Class Lessons", "Tuition", "Recital", "Festival", "Competition", "Studio"] as const;
 
 export const studioEventLocation = {
   label: "Studio",

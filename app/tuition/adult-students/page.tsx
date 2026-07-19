@@ -20,7 +20,7 @@ export default async function AdultTuitionPage() {
           </h1>
           <div className="mt-5 max-w-3xl space-y-4 text-lg font-medium leading-8 text-black/72">
             <p>Please contact Rene to schedule a time before making your payment.</p>
-            <p>Tuition deadlines for the year are August 15, January 3, March 20, and May 29.</p>
+            <p>Tuition deadlines for the year are August 15, 2026, January 3, 2027, March 20, 2027, and May 29, 2027.</p>
             <p>
               Preferred payment method for all students is Zelle through your bank. Please include the student name and what the payment is for. You can find Rene at {studioInfo.zelle}.
             </p>

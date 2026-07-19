@@ -4,7 +4,7 @@ import { RichTextContent } from "@/components/rich-text-content";
 import { getResources } from "@/lib/content";
 
 export default async function ResourcesPage() {
-  const resources = await getResources();
+  const resources = (await getResources()).filter((resource) => resource.title !== "NVMTA Event Overview");
   return (
     <>
       <PageShell eyebrow="Theory resources" title="Useful links and materials for current students." />

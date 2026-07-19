@@ -4,10 +4,10 @@ import { getTuitionSettings } from "@/lib/content";
 import { normalizeTuitionTerms } from "@/lib/tuition";
 
 const dueDates = [
-  ["Fall", "August 15", "August 31-December 17"],
-  ["Winter", "January 3", "January 4-March 30"],
-  ["Spring", "March 20", "April 1-June 17"],
-  ["Summer", "May 29", "June 18-August 26"]
+  ["Fall", "August 15, 2026", "August 31-December 17, 2026"],
+  ["Winter", "January 3, 2027", "January 4-March 30, 2027"],
+  ["Spring", "March 20, 2027", "April 1-June 17, 2027"],
+  ["Summer", "May 29, 2027", "June 18-August 26, 2027"]
 ];
 
 const parentTopics = [
@@ -71,7 +71,10 @@ export default async function SchoolAgeTuitionPage() {
               <p>
                 Registration fees for Fall Festival, Bach/Baroque Festival, and Sonata Festival are not included in regular tuition and are paid separately when Rene sends the payment request. Books are not included in tuition.
               </p>
-              <p className="font-black text-black">Preferred payment method for all students is Zelle. Please include the student name and what the payment is for.</p>
+              <p className="font-black text-black">
+                Preferred payment method for all students is Zelle through your bank. Please include the student name and
+                what the payment is for. You can find Rene at r@renej.us or 703-362-4699.
+              </p>
               <p>
                 Payment of tuition indicates acceptance of <Link href="/policies" className="font-black text-studioBlue underline underline-offset-4">Studio Policies</Link>.
               </p>
@@ -80,7 +83,9 @@ export default async function SchoolAgeTuitionPage() {
             <section>
               <h2 className="text-2xl font-black">Piano Parent Crash Course</h2>
               <p className="mt-4 font-medium leading-8 text-black/72">
-                September 21, October 5, October 12. A three-week course to support parents in helping their children get the most out of piano lessons. The course is $100 for the whole program or $40 per class, with a minimum enrollment of two per class.
+                September 21, 2026, October 5, 2026, October 12, 2026. A three-week course to support parents in helping
+                their children get the most out of piano lessons. The course is $100 for the whole program or $40 per
+                class, with a minimum enrollment of two per class.
               </p>
               <div className="mt-5 grid gap-4">
                 {parentTopics.map(([week, text]) => (

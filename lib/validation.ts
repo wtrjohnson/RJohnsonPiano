@@ -6,6 +6,12 @@ export const leadSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   subject: z.enum(["lessons", "availability", "tuition", "policies", "events", "blog", "other"]),
   otherSubject: z.string().optional(),
+  studentType: z.string().optional(),
+  childAge: z.string().optional(),
+  referralSource: z.string().optional(),
+  hasPiano: z.string().optional(),
+  experience: z.string().optional(),
+  goals: z.string().optional(),
   message: z.string().min(10, "Please share a little more about what you are looking for.")
 }).superRefine((value, context) => {
   if (value.subject === "other" && !value.otherSubject?.trim()) {

@@ -23,10 +23,12 @@ const allEventsFilter = "All events";
 export function EventSchedule({ events }: { events: EventItem[] }) {
   const [selectedCategory, setSelectedCategory] = useState(allEventsFilter);
   const categories = useMemo(() => {
-    const customCategories = Array.from(new Set(events.map((event) => event.category))).filter(
+    const availableCategories = new Set(events.map((event) => event.category));
+    const orderedCategories = eventCategoryOptions.filter((category) => availableCategories.has(category));
+    const customCategories = Array.from(availableCategories).filter(
       (category) => !eventCategoryOptions.includes(category as (typeof eventCategoryOptions)[number])
     );
-    return [allEventsFilter, ...eventCategoryOptions, ...customCategories.sort()];
+    return [allEventsFilter, ...orderedCategories, ...customCategories.sort()];
   }, [events]);
   const filteredEvents = useMemo(
     () => (selectedCategory === allEventsFilter ? events : events.filter((event) => event.category === selectedCategory)),

@@ -11,10 +11,10 @@ type TuitionTerm = {
 };
 
 const requiredTermLabels = [
-  ["Fall Term", "August 15"],
-  ["Winter Term", "January 3"],
-  ["Spring Term", "March 20"],
-  ["Summer Term", "May 29"]
+  ["Fall Term", "August 15, 2026"],
+  ["Winter Term", "January 3, 2027"],
+  ["Spring Term", "March 20, 2027"],
+  ["Summer Term", "May 29, 2027"]
 ] as const;
 
 export function normalizeTuitionTerms(terms: TuitionTerm[]) {

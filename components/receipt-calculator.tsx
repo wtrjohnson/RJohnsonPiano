@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { Printer, X } from "lucide-react";
+import { Printer } from "lucide-react";
 import { currency } from "@/lib/format";
 
 type TuitionTerm = {
@@ -19,7 +19,6 @@ type CalculatorVariant = "school" | "festival" | "adult";
 
 type FestivalReceiptItem = {
   festival: string;
-  termName: string;
   fee: number;
 };
 
@@ -34,7 +33,7 @@ const receiptStudio = {
 const fallbackTerms: TuitionTerm[] = [
   {
     termName: "Fall Term",
-    dueDateLabel: "August 15",
+    dueDateLabel: "August 15, 2026",
     lessonRates: { "30": 58, "45": 82, "60": 105 },
     festivalFee: "35",
     lateFee: "20",
@@ -43,7 +42,14 @@ const fallbackTerms: TuitionTerm[] = [
   }
 ];
 
-const festivalOptions = ["Fall Festival", "Bach/Baroque Festival", "Sonata Festival", "Piano Ensemble Festival", "Piano Concerto", "Theory Mastery Day"];
+const festivalOptions = ["Fall Festival", "Bach/Baroque Festival", "Sonata Festival", "Theory Mastery Day", "Composition Contest"];
+const lessonDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
+const termDateRanges: Record<string, { start: string; end: string }> = {
+  "Fall Term": { start: "2026-08-31", end: "2026-12-17" },
+  "Winter Term": { start: "2027-01-04", end: "2027-03-30" },
+  "Spring Term": { start: "2027-04-01", end: "2027-06-17" },
+  "Summer Term": { start: "2027-06-18", end: "2027-08-26" }
+};
 
 export function ReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; variant: CalculatorVariant }) {
   if (variant === "festival") return <FestivalReceiptCalculator terms={terms.length ? terms : fallbackTerms} />;
@@ -53,13 +59,15 @@ export function ReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; va
 function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; variant: Exclude<CalculatorVariant, "festival"> }) {
   const [termIndex, setTermIndex] = useState(0);
   const [lessonLength, setLessonLength] = useState(variant === "adult" ? "45" : "30");
-  const [lessonCount, setLessonCount] = useState(16);
+  const [adultLessonCount, setAdultLessonCount] = useState(8);
+  const [lessonDay, setLessonDay] = useState<(typeof lessonDays)[number]>("Monday");
   const [lateFee, setLateFee] = useState(false);
   const [crashCourse, setCrashCourse] = useState("0");
   const [studentName, setStudentName] = useState("");
   const [notes, setNotes] = useState("");
 
   const term = terms[termIndex] ?? terms[0];
+  const lessonCount = variant === "school" ? countLessonsForTerm(term?.termName, lessonDay) : adultLessonCount;
   const totals = useMemo(() => {
     const rate = Number(term?.lessonRates?.[lessonLength] ?? 0);
     const lessonTotal = rate * lessonCount;
@@ -95,7 +103,20 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
               <option value="60">60 minutes</option>
             </select>
           </label>
-          <NumberField label="Number of lessons" value={lessonCount} setValue={setLessonCount} />
+          {variant === "school" ? (
+            <label className="grid gap-2 text-sm font-semibold">
+              Lesson day
+              <select value={lessonDay} onChange={(event) => setLessonDay(event.target.value as (typeof lessonDays)[number])} className="studio-input">
+                {lessonDays.map((day) => (
+                  <option key={day} value={day}>
+                    {day}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <NumberField label="Number of lessons" value={adultLessonCount} setValue={setAdultLessonCount} min={3} max={24} />
+          )}
           {variant === "school" ? (
             <label className="grid gap-2 text-sm font-semibold">
               Piano Parent Crash Course
@@ -125,7 +146,7 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
         notes={notes}
         total={totals.total}
       >
-        <Line label={`${lessonCount} lessons x ${lessonLength} min @ ${currency.format(totals.rate)}`} value={totals.lessonTotal} />
+        <Line label={`${lessonCount} lessons x ${lessonLength} min @ ${currency.format(totals.rate)}${variant === "school" ? ` · ${lessonDay}` : ""}`} value={totals.lessonTotal} />
         {variant === "school" ? <Line label="Piano Parent Crash Course" value={totals.crashCourseTotal} /> : null}
         <Line label="Late fee" value={totals.late} />
       </ReceiptShell>
@@ -134,13 +155,13 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
 }
 
 function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
-  const [termIndex, setTermIndex] = useState(0);
   const [selectedFestival, setSelectedFestival] = useState(festivalOptions[0]);
   const [studentName, setStudentName] = useState("");
-  const [items, setItems] = useState<FestivalReceiptItem[]>([]);
+  const [studentCount, setStudentCount] = useState(1);
   const [notes, setNotes] = useState("");
-  const term = terms[termIndex] ?? terms[0];
+  const term = terms[0];
   const fee = Number(term?.festivalFee ?? 0);
+  const items: FestivalReceiptItem[] = [{ festival: selectedFestival, fee: fee * studentCount }];
   const total = items.reduce((sum, item) => sum + item.fee, 0);
 
   return (
@@ -152,16 +173,6 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-semibold">
-            Term
-            <select value={termIndex} onChange={(event) => setTermIndex(Number(event.target.value))} className="studio-input">
-              {terms.map((item, index) => (
-                <option key={item.termName} value={index}>
-                  {item.termName}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-2 text-sm font-semibold">
             Festival
             <select value={selectedFestival} onChange={(event) => setSelectedFestival(event.target.value)} className="studio-input">
               {festivalOptions.map((festival) => (
@@ -171,37 +182,14 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
               ))}
             </select>
           </label>
+          <label className="grid gap-2 text-sm font-semibold">
+            Number of students
+            <select value={studentCount} onChange={(event) => setStudentCount(Number(event.target.value))} className="studio-input">
+              <option value={1}>1 student</option>
+              <option value={2}>2 students</option>
+            </select>
+          </label>
         </div>
-        <button
-          type="button"
-          onClick={() =>
-            setItems((current) => [
-              ...current,
-              {
-                festival: selectedFestival,
-                termName: term?.termName ?? "Selected term",
-                fee
-              }
-            ])
-          }
-          className="studio-button w-fit rounded-tr-[30px] px-4 py-3 text-sm"
-        >
-          Add to receipt
-        </button>
-        {items.length ? (
-          <div className="grid gap-2">
-            {items.map((item, index) => (
-              <div key={`${item.festival}-${item.termName}-${index}`} className="flex items-center justify-between gap-3 border-2 border-black/15 px-3 py-2 text-sm font-semibold">
-                <span>
-                  {item.festival} <span className="text-black/52">· {item.termName}</span>
-                </span>
-                <button type="button" onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove ${item.festival}`}>
-                  <X size={16} />
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : null}
         <label className="grid gap-2 text-sm font-semibold">
           Notes
           <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} className="studio-input" />
@@ -209,11 +197,7 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
       </form>
 
       <ReceiptShell title="Festival payment receipt" studentName={studentName} eyebrow="Festival registration fees" notes={notes} total={total}>
-        {items.length ? (
-          items.map((item, index) => <Line key={`${item.festival}-${item.termName}-${index}`} label={`${item.festival} · ${item.termName}`} value={item.fee} />)
-        ) : (
-          <Line label="No festivals selected" value={0} />
-        )}
+        {items.map((item) => <Line key={item.festival} label={`${item.festival} x ${studentCount} ${studentCount === 1 ? "student" : "students"}`} value={item.fee} />)}
       </ReceiptShell>
     </div>
   );
@@ -278,13 +262,29 @@ function ReceiptShell({
   );
 }
 
-function NumberField({ label, value, setValue }: { label: string; value: number; setValue: (value: number) => void }) {
+function NumberField({ label, value, setValue, min = 0, max }: { label: string; value: number; setValue: (value: number) => void; min?: number; max?: number }) {
   return (
     <label className="grid gap-2 text-sm font-semibold">
       {label}
-      <input type="number" min="0" value={value} onChange={(event) => setValue(Number(event.target.value))} className="studio-input" />
+      <input type="number" min={min} max={max} value={value} onChange={(event) => setValue(Number(event.target.value))} className="studio-input" />
     </label>
   );
+}
+
+function countLessonsForTerm(termName: string | undefined, lessonDay: (typeof lessonDays)[number]) {
+  const range = termName ? termDateRanges[termName] : null;
+  if (!range) return 0;
+
+  const targetDay = lessonDays.indexOf(lessonDay) + 1;
+  const start = new Date(`${range.start}T12:00:00`);
+  const end = new Date(`${range.end}T12:00:00`);
+  let count = 0;
+
+  for (const date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {
+    if (date.getDay() === targetDay) count += 1;
+  }
+
+  return count;
 }
 
 function Line({ label, value }: { label: string; value: number }) {

@@ -19,18 +19,42 @@ export function LeadForm() {
       <label className="grid gap-2 text-sm font-semibold">
         Subject
         <select name="subject" className="studio-input" value={subject} onChange={(event) => setSubject(event.target.value)}>
-          <option value="lessons">Lessons</option>
-          <option value="availability">Availability</option>
-          <option value="tuition">Tuition</option>
-          <option value="policies">Studio policies</option>
-          <option value="events">Studio events</option>
-          <option value="blog">Medley Blog</option>
+          <option value="lessons">Piano Lessons</option>
           <option value="other">Other</option>
         </select>
       </label>
       {subject === "other" ? <Field label="Other subject" name="otherSubject" required /> : null}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-2 text-sm font-semibold">
+          Who are lessons for?
+          <select name="studentType" className="studio-input">
+            <option value="">Select one</option>
+            <option value="Child">Child</option>
+            <option value="Adult">Adult</option>
+          </select>
+        </label>
+        <Field label="Child age or adult student" name="childAge" placeholder="Example: age 9, or adult beginner" />
+      </div>
+      <Field label="How did you hear about Rene?" name="referralSource" />
       <label className="grid gap-2 text-sm font-semibold">
-        Message
+        Do you have a piano or weighted-key keyboard?
+        <select name="hasPiano" className="studio-input">
+          <option value="">Select one</option>
+          <option value="Yes, acoustic piano">Yes, acoustic piano</option>
+          <option value="Yes, weighted-key keyboard">Yes, weighted-key keyboard</option>
+          <option value="Not yet">Not yet</option>
+        </select>
+      </label>
+      <label className="grid gap-2 text-sm font-semibold">
+        Piano or music experience
+        <textarea name="experience" rows={4} className="studio-input" placeholder="Share any previous lessons, instruments, theory, or music background." />
+      </label>
+      <label className="grid gap-2 text-sm font-semibold">
+        What are you hoping to accomplish?
+        <textarea name="goals" rows={4} className="studio-input" />
+      </label>
+      <label className="grid gap-2 text-sm font-semibold">
+        Other questions or scheduling notes
         <textarea name="message" rows={7} required className="studio-input" />
       </label>
       {state.message ? (

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ReceiptCalculator } from "@/components/receipt-calculator";
-import { getTuitionSettings } from "@/lib/content";
+import { getTuitionPricingConfig, getTuitionSettings } from "@/lib/content";
 import { normalizeTuitionTerms } from "@/lib/tuition";
 
 export default async function FestivalPaymentsPage() {
-  const terms = normalizeTuitionTerms(await getTuitionSettings());
+  const [terms, pricingConfig] = await Promise.all([getTuitionSettings().then(normalizeTuitionTerms), getTuitionPricingConfig()]);
 
   return (
     <section className="bg-white">
@@ -24,7 +24,7 @@ export default async function FestivalPaymentsPage() {
         </header>
 
         <div className="py-10">
-          <ReceiptCalculator terms={terms} variant="festival" />
+          <ReceiptCalculator terms={terms} variant="festival" pricingConfig={pricingConfig} />
         </div>
       </div>
     </section>

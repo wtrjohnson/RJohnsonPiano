@@ -11,6 +11,7 @@ import {
   tuitionSettings
 } from "@/db/schema";
 import { getPageContentDefaults } from "@/lib/page-content";
+import { defaultTuitionPricingConfig, parseTuitionPricingConfig } from "@/lib/tuition-pricing";
 import {
   seedBlogPosts,
   seedEvents,
@@ -131,6 +132,16 @@ export async function getAllTestimonials() {
 export async function getTuitionSettings() {
   if (!db) return seedTuitionSettings;
   return db.select().from(tuitionSettings).where(eq(tuitionSettings.isActive, true)).orderBy(asc(tuitionSettings.id));
+}
+
+export async function getTuitionPricingConfig() {
+  if (!db) return defaultTuitionPricingConfig;
+  const [row] = await db
+    .select()
+    .from(pageContent)
+    .where(and(eq(pageContent.pageKey, "tuitionPricing"), eq(pageContent.fieldKey, "config")))
+    .limit(1);
+  return parseTuitionPricingConfig(row?.value);
 }
 
 export async function getAllTuitionSettings() {

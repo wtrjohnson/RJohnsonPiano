@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { blogPosts, events, leads, pageContent, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { getPageContentDefinition } from "@/lib/page-content";
+import { normalizeTuitionPricingConfig } from "@/lib/tuition-pricing";
 import {
   blogPostSchema,
   eventSchema,
@@ -229,6 +230,30 @@ export async function deleteTuition(formData: FormData) {
   const id = maybeId(formData);
   if (id) await needDb().delete(tuitionSettings).where(eq(tuitionSettings.id, id));
   revalidatePath("/tuition");
+  redirect("/admin/tuition");
+}
+
+export async function saveTuitionPricing(formData: FormData) {
+  await requireAdmin();
+  const config = normalizeTuitionPricingConfig(JSON.parse(String(formData.get("config") ?? "{}")));
+  const database = needDb();
+  await database
+    .insert(pageContent)
+    .values({
+      pageKey: "tuitionPricing",
+      fieldKey: "config",
+      value: JSON.stringify(config),
+      updatedAt: new Date()
+    })
+    .onConflictDoUpdate({
+      target: [pageContent.pageKey, pageContent.fieldKey],
+      set: {
+        value: JSON.stringify(config),
+        updatedAt: new Date()
+      }
+    });
+  revalidatePath("/tuition");
+  revalidatePath("/admin/tuition");
   redirect("/admin/tuition");
 }
 

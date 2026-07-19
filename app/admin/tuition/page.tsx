@@ -1,20 +1,21 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
-import { deleteTuition, saveTuition } from "@/app/actions/admin";
+import { deleteTuition, saveTuition, saveTuitionPricing } from "@/app/actions/admin";
 import { TextInput } from "@/components/admin/admin-form";
 import { Checkbox, EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { TuitionPricingEditor } from "@/components/admin/tuition-pricing-editor";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
 import { RichTextContent } from "@/components/rich-text-content";
 import { requireAdmin } from "@/lib/auth";
-import { getAllTuitionSettings } from "@/lib/content";
+import { getAllTuitionSettings, getTuitionPricingConfig } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
 import { currency } from "@/lib/format";
 
 export default async function AdminTuitionPage({ searchParams }: { searchParams?: Promise<{ edit?: string; editIndex?: string; new?: string }> }) {
   await requireAdmin();
   const params = searchParams ? await searchParams : {};
-  const terms = await getAllTuitionSettings();
+  const [terms, pricingConfig] = await Promise.all([getAllTuitionSettings(), getTuitionPricingConfig()]);
   const editId = getNumericParam(params.edit);
   const editIndex = getIndexParam(params.editIndex);
   const editing = editId ? terms.find((term) => itemId(term) === editId) : editIndex !== null ? terms[editIndex] : undefined;
@@ -38,6 +39,15 @@ export default async function AdminTuitionPage({ searchParams }: { searchParams?
             </Link>
           </div>
         </header>
+
+        <TuitionPricingEditor config={pricingConfig} action={saveTuitionPricing} canSave={databaseReady} />
+
+        <section className="border-t-2 border-black pt-8">
+          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Legacy term settings</p>
+          <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-black/58">
+            These settings still control payment instructions and late fees. The calculator options above control visible tuition prices.
+          </p>
+        </section>
 
         <div className="divide-y-2 divide-black/12">
           {terms.map((term, index) => {

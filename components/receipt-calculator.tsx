@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Printer } from "lucide-react";
 import { currency } from "@/lib/format";
+import { defaultTuitionPricingConfig, type FestivalPaymentOption, type SchoolTuitionPrice, type TuitionPricingConfig } from "@/lib/tuition-pricing";
 
 type TuitionTerm = {
   termName: string;
@@ -42,40 +43,59 @@ const fallbackTerms: TuitionTerm[] = [
   }
 ];
 
-const festivalOptions = ["Fall Festival", "Bach/Baroque Festival", "Sonata Festival", "Theory Mastery Day", "Composition Contest"];
-const lessonDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
-const termDateRanges: Record<string, { start: string; end: string }> = {
-  "Fall Term": { start: "2026-08-31", end: "2026-12-17" },
-  "Winter Term": { start: "2027-01-04", end: "2027-03-30" },
-  "Spring Term": { start: "2027-04-01", end: "2027-06-17" },
-  "Summer Term": { start: "2027-06-18", end: "2027-08-26" }
-};
-
-export function ReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; variant: CalculatorVariant }) {
-  if (variant === "festival") return <FestivalReceiptCalculator terms={terms.length ? terms : fallbackTerms} />;
-  return <LessonReceiptCalculator terms={terms.length ? terms : fallbackTerms} variant={variant} />;
+export function ReceiptCalculator({
+  terms,
+  variant,
+  pricingConfig = defaultTuitionPricingConfig
+}: {
+  terms: TuitionTerm[];
+  variant: CalculatorVariant;
+  pricingConfig?: TuitionPricingConfig;
+}) {
+  if (variant === "festival") return <FestivalReceiptCalculator options={activeFestivalOptions(pricingConfig)} />;
+  return <LessonReceiptCalculator terms={terms.length ? terms : fallbackTerms} variant={variant} pricingConfig={pricingConfig} />;
 }
 
-function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; variant: Exclude<CalculatorVariant, "festival"> }) {
+function LessonReceiptCalculator({
+  terms,
+  variant,
+  pricingConfig
+}: {
+  terms: TuitionTerm[];
+  variant: Exclude<CalculatorVariant, "festival">;
+  pricingConfig: TuitionPricingConfig;
+}) {
+  const schoolPrices = activeSchoolPrices(pricingConfig);
+  const adultOptions = activeAdultOptions(pricingConfig);
+  const schoolTerms = uniqueValues(schoolPrices.map((price) => price.termName));
   const [termIndex, setTermIndex] = useState(0);
-  const [lessonLength, setLessonLength] = useState(variant === "adult" ? "45" : "30");
-  const [adultLessonCount, setAdultLessonCount] = useState(8);
-  const [lessonDay, setLessonDay] = useState<(typeof lessonDays)[number]>("Monday");
+  const [selectedSchoolTerm, setSelectedSchoolTerm] = useState(schoolTerms[0] ?? "Fall Term");
+  const selectedTermRows = schoolPrices.filter((price) => price.termName === selectedSchoolTerm);
+  const lessonDays = uniqueValues(selectedTermRows.map((price) => price.lessonDay));
+  const lessonLengths = uniqueValues(selectedTermRows.map((price) => price.lessonLength));
+  const [lessonLength, setLessonLength] = useState(variant === "adult" ? adultOptions[0]?.lessonLength ?? "45" : lessonLengths[0] ?? "30");
+  const [adultOptionIndex, setAdultOptionIndex] = useState(0);
+  const adultOption = adultOptions[adultOptionIndex] ?? adultOptions[0];
+  const [adultLessonCount, setAdultLessonCount] = useState(adultOption?.minLessons ?? 1);
+  const [lessonDay, setLessonDay] = useState(lessonDays[0] ?? "Monday");
   const [lateFee, setLateFee] = useState(false);
   const [crashCourse, setCrashCourse] = useState("0");
   const [studentName, setStudentName] = useState("");
   const [notes, setNotes] = useState("");
 
-  const term = terms[termIndex] ?? terms[0];
-  const lessonCount = variant === "school" ? countLessonsForTerm(term?.termName, lessonDay) : adultLessonCount;
+  const legacyTerm = terms[termIndex] ?? terms[0];
+  const term = variant === "school" ? schoolTermForReceipt(selectedSchoolTerm, schoolPrices) : legacyTerm;
+  const schoolTuition = getSchoolTuition(schoolPrices, selectedSchoolTerm, lessonLength, lessonDay);
+  const adultRate = adultOption?.rate ?? 0;
+  const effectiveAdultLessonCount = adultOption?.isIntro ? 1 : adultLessonCount;
   const totals = useMemo(() => {
-    const rate = Number(term?.lessonRates?.[lessonLength] ?? 0);
-    const lessonTotal = rate * lessonCount;
+    const rate = variant === "adult" ? adultRate : 0;
+    const lessonTotal = variant === "school" ? schoolTuition ?? 0 : rate * effectiveAdultLessonCount;
     const late = lateFee ? Number(term?.lateFee ?? 0) : 0;
     const crashCourseTotal = variant === "school" ? Number(crashCourse) : 0;
     const total = lessonTotal + late + crashCourseTotal;
     return { rate, lessonTotal, late, crashCourseTotal, total };
-  }, [crashCourse, lateFee, lessonCount, lessonLength, term, variant]);
+  }, [adultRate, crashCourse, effectiveAdultLessonCount, lateFee, schoolTuition, term, variant]);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_0.9fr]">
@@ -87,26 +107,54 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-semibold">
             Term
-            <select value={termIndex} onChange={(event) => setTermIndex(Number(event.target.value))} className="studio-input">
-              {terms.map((item, index) => (
-                <option key={item.termName} value={index}>
-                  {item.termName}
+            <select
+              value={variant === "school" ? selectedSchoolTerm : String(termIndex)}
+              onChange={(event) => (variant === "school" ? setSelectedSchoolTerm(event.target.value) : setTermIndex(Number(event.target.value)))}
+              className="studio-input"
+            >
+              {(variant === "school" ? schoolTerms : terms.map((item, index) => String(index))).map((item, index) => (
+                <option key={item} value={item}>
+                  {variant === "school" ? item : terms[index]?.termName}
                 </option>
               ))}
             </select>
           </label>
-          <label className="grid gap-2 text-sm font-semibold">
-            Lesson length
-            <select value={lessonLength} onChange={(event) => setLessonLength(event.target.value)} className="studio-input">
-              <option value="30">30 minutes</option>
-              <option value="45">45 minutes</option>
-              <option value="60">60 minutes</option>
-            </select>
-          </label>
+          {variant === "adult" ? (
+            <label className="grid gap-2 text-sm font-semibold">
+              Lesson option
+              <select
+                value={adultOptionIndex}
+                onChange={(event) => {
+                  const nextIndex = Number(event.target.value);
+                  setAdultOptionIndex(nextIndex);
+                  setLessonLength(adultOptions[nextIndex]?.lessonLength ?? "45");
+                  setAdultLessonCount(adultOptions[nextIndex]?.minLessons ?? 1);
+                }}
+                className="studio-input"
+              >
+                {adultOptions.map((option, index) => (
+                  <option key={option.label} value={index}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <label className="grid gap-2 text-sm font-semibold">
+              Lesson length
+              <select value={lessonLength} onChange={(event) => setLessonLength(event.target.value)} className="studio-input">
+                {lessonLengths.map((length) => (
+                  <option key={length} value={length}>
+                    {length} minutes
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {variant === "school" ? (
             <label className="grid gap-2 text-sm font-semibold">
               Lesson day
-              <select value={lessonDay} onChange={(event) => setLessonDay(event.target.value as (typeof lessonDays)[number])} className="studio-input">
+              <select value={lessonDay} onChange={(event) => setLessonDay(event.target.value)} className="studio-input">
                 {lessonDays.map((day) => (
                   <option key={day} value={day}>
                     {day}
@@ -115,7 +163,13 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
               </select>
             </label>
           ) : (
-            <NumberField label="Number of lessons" value={adultLessonCount} setValue={setAdultLessonCount} min={3} max={24} />
+            adultOption?.isIntro ? (
+              <p className="rounded-tr-[24px] border-2 border-studioBlue bg-white px-4 py-3 text-sm font-semibold leading-6 text-black/70">
+                Single introductory lesson
+              </p>
+            ) : (
+              <NumberField label="Number of lessons" value={adultLessonCount} setValue={setAdultLessonCount} min={adultOption?.minLessons ?? 1} max={adultOption?.maxLessons ?? 15} />
+            )
           )}
           {variant === "school" ? (
             <label className="grid gap-2 text-sm font-semibold">
@@ -139,6 +193,12 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
         </label>
       </form>
 
+      {variant === "school" && schoolTuition === null ? (
+        <p className="no-print border-2 border-yellow-700 bg-yellow-50 p-3 text-sm font-semibold leading-6 text-yellow-900">
+          Pricing is currently entered for Fall Term 30- and 45-minute school-age lessons on Monday through Thursday.
+        </p>
+      ) : null}
+
       <ReceiptShell
         title={variant === "adult" ? "Adult tuition receipt" : "School-age tuition receipt"}
         studentName={studentName}
@@ -146,7 +206,18 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
         notes={notes}
         total={totals.total}
       >
-        <Line label={`${lessonCount} lessons x ${lessonLength} min @ ${currency.format(totals.rate)}${variant === "school" ? ` · ${lessonDay}` : ""}`} value={totals.lessonTotal} />
+        {variant === "school" ? (
+          <Line label={`${selectedSchoolTerm} · ${lessonDay} · ${lessonLength} minutes`} value={totals.lessonTotal} />
+        ) : (
+          <Line
+            label={
+              adultOption?.isIntro
+                ? `${adultOption.label} @ ${currency.format(totals.rate)}`
+                : `${effectiveAdultLessonCount} lessons x ${lessonLength} min @ ${currency.format(totals.rate)}`
+            }
+            value={totals.lessonTotal}
+          />
+        )}
         {variant === "school" ? <Line label="Piano Parent Crash Course" value={totals.crashCourseTotal} /> : null}
         <Line label="Late fee" value={totals.late} />
       </ReceiptShell>
@@ -154,13 +225,12 @@ function LessonReceiptCalculator({ terms, variant }: { terms: TuitionTerm[]; var
   );
 }
 
-function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
-  const [selectedFestival, setSelectedFestival] = useState(festivalOptions[0]);
+function FestivalReceiptCalculator({ options }: { options: FestivalPaymentOption[] }) {
+  const [selectedFestival, setSelectedFestival] = useState(options[0]?.name ?? "");
   const [studentName, setStudentName] = useState("");
   const [studentCount, setStudentCount] = useState(1);
   const [notes, setNotes] = useState("");
-  const term = terms[0];
-  const fee = Number(term?.festivalFee ?? 0);
+  const fee = options.find((option) => option.name === selectedFestival)?.fee ?? 0;
   const items: FestivalReceiptItem[] = [{ festival: selectedFestival, fee: fee * studentCount }];
   const total = items.reduce((sum, item) => sum + item.fee, 0);
 
@@ -175,9 +245,9 @@ function FestivalReceiptCalculator({ terms }: { terms: TuitionTerm[] }) {
           <label className="grid gap-2 text-sm font-semibold">
             Festival
             <select value={selectedFestival} onChange={(event) => setSelectedFestival(event.target.value)} className="studio-input">
-              {festivalOptions.map((festival) => (
-                <option key={festival} value={festival}>
-                  {festival}
+              {options.map((festival) => (
+                <option key={festival.name} value={festival.name}>
+                  {festival.name}
                 </option>
               ))}
             </select>
@@ -271,20 +341,37 @@ function NumberField({ label, value, setValue, min = 0, max }: { label: string; 
   );
 }
 
-function countLessonsForTerm(termName: string | undefined, lessonDay: (typeof lessonDays)[number]) {
-  const range = termName ? termDateRanges[termName] : null;
-  if (!range) return 0;
+function activeSchoolPrices(config: TuitionPricingConfig) {
+  return config.schoolPrices.filter((price) => price.isActive);
+}
 
-  const targetDay = lessonDays.indexOf(lessonDay) + 1;
-  const start = new Date(`${range.start}T12:00:00`);
-  const end = new Date(`${range.end}T12:00:00`);
-  let count = 0;
+function activeFestivalOptions(config: TuitionPricingConfig) {
+  return [...config.festivalOptions].filter((option) => option.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+}
 
-  for (const date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {
-    if (date.getDay() === targetDay) count += 1;
-  }
+function activeAdultOptions(config: TuitionPricingConfig) {
+  return [...config.adultOptions].filter((option) => option.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+}
 
-  return count;
+function getSchoolTuition(rows: SchoolTuitionPrice[], termName: string, lessonLength: string, lessonDay: string) {
+  return rows.find((price) => price.termName === termName && price.lessonLength === lessonLength && price.lessonDay === lessonDay)?.price ?? null;
+}
+
+function schoolTermForReceipt(termName: string, rows: SchoolTuitionPrice[]): TuitionTerm {
+  const row = rows.find((price) => price.termName === termName);
+  return {
+    termName,
+    dueDateLabel: row?.dueDateLabel ?? "",
+    lessonRates: {},
+    festivalFee: "0",
+    lateFee: "20",
+    bookFeePreset: "0",
+    paymentInstructions: "Payment is due by Zelle. Please include the student name and what the payment is for."
+  };
+}
+
+function uniqueValues(values: string[]) {
+  return Array.from(new Set(values.filter(Boolean)));
 }
 
 function Line({ label, value }: { label: string; value: number }) {

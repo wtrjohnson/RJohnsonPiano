@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ReceiptCalculator } from "@/components/receipt-calculator";
-import { getTuitionSettings } from "@/lib/content";
+import { getTuitionPricingConfig, getTuitionSettings } from "@/lib/content";
 import { normalizeTuitionTerms } from "@/lib/tuition";
 
 const dueDates = [
@@ -29,7 +29,7 @@ const tuitionCoverage = [
 ];
 
 export default async function SchoolAgeTuitionPage() {
-  const terms = normalizeTuitionTerms(await getTuitionSettings());
+  const [terms, pricingConfig] = await Promise.all([getTuitionSettings().then(normalizeTuitionTerms), getTuitionPricingConfig()]);
 
   return (
     <section className="bg-white">
@@ -109,7 +109,7 @@ export default async function SchoolAgeTuitionPage() {
             </section>
           </div>
 
-          <ReceiptCalculator terms={terms} variant="school" />
+          <ReceiptCalculator terms={terms} variant="school" pricingConfig={pricingConfig} />
         </div>
       </div>
     </section>

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ReceiptCalculator } from "@/components/receipt-calculator";
-import { getTuitionSettings } from "@/lib/content";
+import { getTuitionPricingConfig, getTuitionSettings } from "@/lib/content";
 import { normalizeTuitionTerms } from "@/lib/tuition";
 import { studioInfo } from "@/lib/seed-data";
 
 export default async function AdultTuitionPage() {
-  const terms = normalizeTuitionTerms(await getTuitionSettings());
+  const [terms, pricingConfig] = await Promise.all([getTuitionSettings().then(normalizeTuitionTerms), getTuitionPricingConfig()]);
 
   return (
     <section className="bg-white">
@@ -34,7 +34,7 @@ export default async function AdultTuitionPage() {
         </header>
 
         <div className="py-10">
-          <ReceiptCalculator terms={terms} variant="adult" />
+          <ReceiptCalculator terms={terms} variant="adult" pricingConfig={pricingConfig} />
         </div>
       </div>
     </section>

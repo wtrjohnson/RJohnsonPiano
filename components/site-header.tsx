@@ -20,6 +20,7 @@ const lessonLinks = [
 const resourceLinks = [
   ["Studio Policies", "/policies"],
   ["Theory Resources", "/resources"],
+  ["Testimonials", "/testimonials"],
   ["Medley Blog", "/blog"]
 ];
 

@@ -67,6 +67,21 @@ export const testimonialSchema = z.object({
   isPublished: z.coerce.boolean().default(true)
 });
 
+export const pageSectionSchema = z.object({
+  pageKey: z.string().min(1),
+  sectionType: z.enum(["text", "imageText", "cta", "list"]).default("text"),
+  eyebrow: z.string().max(120).optional(),
+  title: z.string().min(2).max(180),
+  body: z.string().optional(),
+  listItems: z.string().optional(),
+  imageUrl: z.string().optional(),
+  imageAlt: z.string().max(180).optional(),
+  ctaLabel: z.string().max(80).optional(),
+  ctaHref: z.string().optional(),
+  sortOrder: z.coerce.number().int().default(0),
+  isPublished: z.coerce.boolean().default(true)
+});
+
 export const tuitionSchema = z.object({
   termName: z.string().min(2),
   dueDateLabel: z.string().min(2),

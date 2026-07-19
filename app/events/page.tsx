@@ -1,10 +1,11 @@
 import { EventSchedule } from "@/components/events/event-schedule";
+import { PageSections } from "@/components/page-sections";
 import { PageShell } from "@/components/page-shell";
 import { RichTextContent } from "@/components/rich-text-content";
-import { getPageContent, getPublishedEvents } from "@/lib/content";
+import { getPageContent, getPublishedEvents, getPublishedPageSections } from "@/lib/content";
 
 export default async function EventsPage() {
-  const [events, copy] = await Promise.all([getPublishedEvents(), getPageContent("events")]);
+  const [events, copy, sections] = await Promise.all([getPublishedEvents(), getPageContent("events"), getPublishedPageSections("events")]);
 
   return (
     <>
@@ -23,6 +24,7 @@ export default async function EventsPage() {
           description: event.description
         }))}
       />
+      <PageSections sections={sections} />
     </>
   );
 }

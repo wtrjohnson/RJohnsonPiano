@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PageSections } from "@/components/page-sections";
 import { RichTextContent } from "@/components/rich-text-content";
-import { getPageContent } from "@/lib/content";
+import { getPageContent, getPublishedPageSections } from "@/lib/content";
 
 const credentials = [
   "Nationally Certified Teacher of Music, Permanent Professional, MTNA",
@@ -81,6 +82,7 @@ const backgroundGroups = [
 
 export default async function AboutPage() {
   const copy = await getPageContent("about");
+  const sections = await getPublishedPageSections("about");
 
   return (
     <>
@@ -185,6 +187,7 @@ export default async function AboutPage() {
           </div>
         </div>
       </section>
+      <PageSections sections={sections} />
     </>
   );
 }

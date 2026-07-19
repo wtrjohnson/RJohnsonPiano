@@ -5,6 +5,7 @@ import {
   events,
   leads,
   pageContent,
+  pageSections,
   policySections,
   resources,
   testimonials,
@@ -106,6 +107,28 @@ export async function getPageContent(pageKey: string) {
     );
   } catch {
     return defaults;
+  }
+}
+
+export async function getPublishedPageSections(pageKey: string) {
+  if (!db) return [];
+  try {
+    return await db
+      .select()
+      .from(pageSections)
+      .where(and(eq(pageSections.pageKey, pageKey), eq(pageSections.isPublished, true)))
+      .orderBy(asc(pageSections.sortOrder), asc(pageSections.id));
+  } catch {
+    return [];
+  }
+}
+
+export async function getAllPageSections(pageKey: string) {
+  if (!db) return [];
+  try {
+    return await db.select().from(pageSections).where(eq(pageSections.pageKey, pageKey)).orderBy(asc(pageSections.sortOrder), asc(pageSections.id));
+  } catch {
+    return [];
   }
 }
 

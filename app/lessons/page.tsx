@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
-import { getPageContent } from "@/lib/content";
+import { PageSections } from "@/components/page-sections";
+import { getPageContent, getPublishedPageSections } from "@/lib/content";
 
 const privateLessonDetails = [
   "Read music from the very start",
@@ -32,6 +33,7 @@ const recitals = [
 
 export default async function LessonsPage() {
   const copy = await getPageContent("lessons");
+  const sections = await getPublishedPageSections("lessons");
 
   return (
     <>
@@ -159,6 +161,7 @@ export default async function LessonsPage() {
         </div>
       </section>
 
+      <PageSections sections={sections} />
     </>
   );
 }

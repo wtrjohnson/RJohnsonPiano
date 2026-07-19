@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { blogPosts, events, leads, pageContent, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
+import { blogPosts, events, leads, pageContent, pageSections, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { getPageContentDefinition } from "@/lib/page-content";
 import { normalizeTuitionPricingConfig } from "@/lib/tuition-pricing";
@@ -12,6 +12,7 @@ import {
   blogPostSchema,
   eventSchema,
   policySchema,
+  pageSectionSchema,
   resourceSchema,
   testimonialSchema,
   tuitionSchema
@@ -150,6 +151,52 @@ export async function resetPageContent(formData: FormData) {
   if (!definition) throw new Error("Unknown editable page.");
 
   await needDb().delete(pageContent).where(eq(pageContent.pageKey, pageKey));
+  revalidatePath(definition.path);
+  revalidatePath("/admin/pages");
+  redirect(`/admin/pages?page=${pageKey}`);
+}
+
+export async function savePageSection(formData: FormData) {
+  await requireAdmin();
+  const raw = formObject(formData);
+  raw.isPublished = formData.get("isPublished") === "true";
+  const parsed = pageSectionSchema.parse(raw);
+  const definition = getPageContentDefinition(parsed.pageKey);
+  if (!definition) throw new Error("Unknown editable page.");
+
+  const values = {
+    pageKey: parsed.pageKey,
+    sectionType: parsed.sectionType,
+    eyebrow: parsed.eyebrow?.trim() ?? "",
+    title: parsed.title.trim(),
+    body: parsed.body?.trim() ?? "",
+    listItems: parsed.listItems?.trim() ?? "",
+    imageUrl: parsed.imageUrl?.trim() ?? "",
+    imageAlt: parsed.imageAlt?.trim() ?? "",
+    ctaLabel: parsed.ctaLabel?.trim() ?? "",
+    ctaHref: parsed.ctaHref?.trim() ?? "",
+    sortOrder: parsed.sortOrder,
+    isPublished: parsed.isPublished,
+    updatedAt: new Date()
+  };
+
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(pageSections).set(values).where(eq(pageSections.id, id));
+  else await database.insert(pageSections).values(values);
+
+  revalidatePath(definition.path);
+  revalidatePath("/admin/pages");
+  redirect(`/admin/pages?page=${parsed.pageKey}`);
+}
+
+export async function deletePageSection(formData: FormData) {
+  await requireAdmin();
+  const pageKey = String(formData.get("pageKey") ?? "");
+  const definition = getPageContentDefinition(pageKey);
+  if (!definition) throw new Error("Unknown editable page.");
+  const id = maybeId(formData);
+  if (id) await needDb().delete(pageSections).where(eq(pageSections.id, id));
   revalidatePath(definition.path);
   revalidatePath("/admin/pages");
   redirect(`/admin/pages?page=${pageKey}`);

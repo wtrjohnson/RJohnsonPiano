@@ -15,6 +15,13 @@
       "when": 1784347503326,
       "tag": "0001_fixed_orphan",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784492959048,
+      "tag": "0002_page_sections",
+      "breakpoints": true
     }
   ]
 }

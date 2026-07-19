@@ -16,7 +16,89 @@ export type PageContentDefinition = {
   fields: PageContentField[];
 };
 
+export const pageSectionTypes = [
+  { value: "text", label: "Text section" },
+  { value: "imageText", label: "Image and text" },
+  { value: "cta", label: "Call to action" },
+  { value: "list", label: "List section" }
+] as const;
+
+export type PageSectionType = (typeof pageSectionTypes)[number]["value"];
+
 export const pageContentDefinitions = [
+  {
+    key: "home",
+    label: "Home",
+    path: "/",
+    fields: [
+      {
+        key: "heroTitle",
+        label: "Hero title",
+        type: "textarea",
+        maxLength: 90,
+        helper: "Main homepage headline.",
+        defaultValue: 'Piano Studio <span class="font-light">of</span><span class="block">Rene Johnson</span>'
+      },
+      {
+        key: "heroIntro",
+        label: "Hero intro",
+        type: "textarea",
+        maxLength: 320,
+        helper: "Short homepage intro beside the piano image.",
+        defaultValue:
+          "Comprehensive piano instruction for school-age students and adults, with festivals, recitals, theory, technique, and musical growth woven into weekly lessons."
+      },
+      {
+        key: "primaryCta",
+        label: "Primary button",
+        type: "text",
+        maxLength: 40,
+        helper: "Main homepage call-to-action button.",
+        defaultValue: "Ask about Lessons"
+      },
+      {
+        key: "secondaryCta",
+        label: "Secondary button",
+        type: "text",
+        maxLength: 40,
+        helper: "Secondary homepage call-to-action button.",
+        defaultValue: "About René"
+      },
+      {
+        key: "introTitle",
+        label: "Intro section title",
+        type: "text",
+        maxLength: 120,
+        helper: "Title for the homepage intro section.",
+        defaultValue: "A studio built around steady progress and musical confidence."
+      },
+      {
+        key: "introBody",
+        label: "Intro section body",
+        type: "textarea",
+        maxLength: 620,
+        helper: "One or two short paragraphs.",
+        defaultValue:
+          "Students read music from the beginning, build rhythm and technique through weekly assignments, practice sight-reading, improvise, study music from many eras, and perform in two to three recitals each year.\n\nThe studio participates regularly in Northern Virginia Music Teachers Association events, including theory, festivals, ensemble work, and recital opportunities."
+      },
+      {
+        key: "introCta",
+        label: "Intro button",
+        type: "text",
+        maxLength: 40,
+        helper: "Button below the homepage intro section.",
+        defaultValue: "Lesson options"
+      },
+      {
+        key: "testimonialsEyebrow",
+        label: "Testimonials label",
+        type: "text",
+        maxLength: 60,
+        helper: "Small label above the homepage testimonials.",
+        defaultValue: "What families say"
+      }
+    ]
+  },
   {
     key: "about",
     label: "About",

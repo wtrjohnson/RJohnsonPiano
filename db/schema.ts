@@ -14,6 +14,7 @@ import {
 
 export const leadStatusEnum = pgEnum("lead_status", ["new", "contacted", "waitlist", "enrolled", "archived"]);
 export const postStatusEnum = pgEnum("post_status", ["draft", "published"]);
+export const pageSectionTypeEnum = pgEnum("page_section_type", ["text", "imageText", "cta", "list"]);
 
 export const blogPosts = pgTable("blog_posts", {
   id: serial("id").primaryKey(),
@@ -61,6 +62,23 @@ export const pageContent = pgTable(
   },
   (table) => [uniqueIndex("page_content_page_field_idx").on(table.pageKey, table.fieldKey)]
 );
+
+export const pageSections = pgTable("page_sections", {
+  id: serial("id").primaryKey(),
+  pageKey: varchar("page_key", { length: 80 }).notNull(),
+  sectionType: pageSectionTypeEnum("section_type").default("text").notNull(),
+  eyebrow: varchar("eyebrow", { length: 120 }).notNull().default(""),
+  title: varchar("title", { length: 180 }).notNull(),
+  body: text("body").notNull().default(""),
+  listItems: text("list_items").notNull().default(""),
+  imageUrl: text("image_url").notNull().default(""),
+  imageAlt: varchar("image_alt", { length: 180 }).notNull().default(""),
+  ctaLabel: varchar("cta_label", { length: 80 }).notNull().default(""),
+  ctaHref: text("cta_href").notNull().default(""),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  isPublished: boolean("is_published").default(true).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
 
 export const resources = pgTable("resources", {
   id: serial("id").primaryKey(),

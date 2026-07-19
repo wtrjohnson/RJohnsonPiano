@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { PageSections } from "@/components/page-sections";
 import { RichTextContent } from "@/components/rich-text-content";
-import { getTestimonials } from "@/lib/content";
+import { getPageContent, getPublishedPageSections, getTestimonials } from "@/lib/content";
 
 const heroCards = [
   ["School-Aged Lessons", "Learn More", "/lessons"],
@@ -54,6 +55,8 @@ function scaledFont(px: number) {
 }
 
 export default async function HomePage() {
+  const copy = await getPageContent("home");
+  const sections = await getPublishedPageSections("home");
   const testimonials = await getTestimonials();
   return (
     <>
@@ -67,10 +70,8 @@ export default async function HomePage() {
               lineHeight: heroLab.title.line,
               fontWeight: heroLab.title.weight
             }}
-          >
-            Piano Studio <span style={{ fontWeight: heroLab.title.ofWeight }}>of</span>
-            <span className="block">Rene Johnson</span>
-          </h1>
+            dangerouslySetInnerHTML={{ __html: copy.heroTitle }}
+          />
 
           <p
             className="absolute z-20"
@@ -81,8 +82,7 @@ export default async function HomePage() {
               fontWeight: heroLab.copy.weight
             }}
           >
-            Comprehensive piano instruction for school-age students and adults, with festivals, recitals, theory, technique,
-            and musical growth woven into weekly lessons.
+            {copy.heroIntro}
           </p>
 
           <Link
@@ -96,7 +96,7 @@ export default async function HomePage() {
               lineHeight: 1
             } as CSSProperties & { "--hero-button-blue": string }}
           >
-            Ask about Lessons
+            {copy.primaryCta}
           </Link>
 
           <Link
@@ -110,7 +110,7 @@ export default async function HomePage() {
               lineHeight: 1
             } as CSSProperties & { "--hero-button-blue": string }}
           >
-            About René
+            {copy.secondaryCta}
           </Link>
 
           <div className="absolute z-10 overflow-hidden" style={scaledRect(heroLab.piano)}>
@@ -174,19 +174,17 @@ export default async function HomePage() {
       <section className="bg-white text-black lg:hidden">
         <div className="mx-auto max-w-[640px] px-5 pb-8 pt-36">
           <h1 className="mt-7 w-full max-w-[420px] text-[44px] font-black leading-[1.05] tracking-[0.01em]">
-            Piano Studio <span className="font-light">of</span>
-            <span className="block">Rene Johnson</span>
+            <span dangerouslySetInnerHTML={{ __html: copy.heroTitle }} />
           </h1>
           <p className="mt-7 max-w-[292px] text-[20px] font-medium leading-[1.42]">
-            Comprehensive piano instruction for school-age students and adults, with festivals, recitals, theory, technique,
-            and musical growth woven into weekly lessons.
+            {copy.heroIntro}
           </p>
           <div className="mt-5 flex flex-col items-start gap-4">
             <Link href="/contact" className="studio-button rounded-tr-[38px] px-3 py-3 text-[25px] font-medium">
-              Ask about Lessons
+              {copy.primaryCta}
             </Link>
             <Link href="/about" className="studio-button rounded-tr-[36px] px-3 py-3 text-[25px] font-medium">
-              About René
+              {copy.secondaryCta}
             </Link>
           </div>
 
@@ -235,17 +233,10 @@ export default async function HomePage() {
       <section className="bg-white py-16">
         <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl">
-            <h2 className="text-3xl font-black leading-[1.1]">A studio built around steady progress and musical confidence.</h2>
-            <p className="mt-5 font-medium leading-8 text-black/72">
-              Students read music from the beginning, build rhythm and technique through weekly assignments, practice
-              sight-reading, improvise, study music from many eras, and perform in two to three recitals each year.
-            </p>
-            <p className="mt-4 font-medium leading-8 text-black/72">
-              The studio participates regularly in Northern Virginia Music Teachers Association events, including theory,
-              festivals, ensemble work, and recital opportunities.
-            </p>
+            <h2 className="text-3xl font-black leading-[1.1]">{copy.introTitle}</h2>
+            <RichTextContent html={copy.introBody} className="mt-5 space-y-4 font-medium leading-8 text-black/72" />
             <Link href="/lessons" className="studio-button mt-6 rounded-t-[30px] px-4 py-3">
-              Lesson options
+              {copy.introCta}
             </Link>
           </div>
         </div>
@@ -253,7 +244,7 @@ export default async function HomePage() {
 
       <section id="testimonials" className="scroll-mt-[110px] border-t-2 border-black bg-white py-16">
         <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">What families say</p>
+          <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{copy.testimonialsEyebrow}</p>
           <div className="mt-8 grid gap-8 md:grid-cols-3">
             {testimonials.slice(0, 3).map((testimonial) => (
               <figure
@@ -270,8 +261,12 @@ export default async function HomePage() {
               </figure>
             ))}
           </div>
+          <Link href="/testimonials" className="studio-button mt-8 rounded-t-[30px] px-4 py-3">
+            Read more testimonials
+          </Link>
         </div>
       </section>
+      <PageSections sections={sections} />
     </>
   );
 }

@@ -58,30 +58,38 @@ export function SiteHeader() {
   return (
     <>
       {isHome ? <div ref={scrollSentinelRef} className="absolute left-0 top-8 h-px w-px" aria-hidden="true" /> : null}
-      <header className="no-print fixed left-0 top-0 z-50 w-full transform-gpu bg-white will-change-transform">
+      <header className="no-print fixed left-0 top-0 z-50 w-full bg-white">
         <div className="relative h-[94px] w-full">
           <Link
             href="/"
-            className="absolute left-6 top-[23px] flex items-center gap-3 text-black sm:left-10"
+            className="absolute left-6 top-0 h-[94px] w-[300px] text-black sm:left-10"
             aria-label="Piano Studio of Rene Johnson home"
           >
             <span
-              className={`relative h-[90px] w-[90px] shrink-0 origin-top-left transform-gpu transition-transform duration-300 ease-out will-change-transform ${
-                isCondensed ? "translate-y-0 scale-[0.533]" : "translate-y-4 scale-100"
+              className={`absolute left-0 top-[39px] h-[90px] w-[90px] transition-opacity duration-200 ${
+                isCondensed ? "opacity-0" : "opacity-100"
               }`}
             >
               <Image src="/RJLogo.png" alt="Piano Studio of Rene Johnson logo" fill priority sizes="90px" />
+            </span>
+            <span
+              className={`absolute left-0 top-[23px] h-12 w-12 transition-opacity duration-200 ${
+                isCondensed ? "opacity-100" : "opacity-0"
+              }`}
+              aria-hidden={!isCondensed}
+            >
+              <Image src="/RJLogo.png" alt="" fill priority sizes="48px" />
             </span>
             <span
               className={`pointer-events-none absolute left-[60px] top-1/2 hidden w-[190px] -translate-y-1/2 font-black leading-tight transition-opacity duration-200 sm:block ${
                 isCondensed ? "opacity-100" : "opacity-0"
               }`}
             >
-            Piano Studio
+              Piano Studio
               <span className="block text-sm font-medium text-black">
                 of <span className="font-black">Rene Johnson</span>
               </span>
-          </span>
+            </span>
           </Link>
 
           <nav

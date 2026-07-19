@@ -115,8 +115,8 @@ export default async function HomePage() {
 
           <div className="absolute z-10 overflow-hidden" style={scaledRect(heroLab.piano)}>
             <Image
-              src="/Piano photo.jpg"
-              alt="Grand piano interior"
+              src="/homepage-hero-piano.webp"
+              alt="Hands playing a grand piano"
               fill
               priority
               sizes="984px"
@@ -191,8 +191,8 @@ export default async function HomePage() {
           <div className="relative mt-8">
             <div className="relative aspect-[2.2/1] w-full overflow-hidden">
               <Image
-                src="/Piano photo.jpg"
-                alt="Grand piano interior"
+                src="/homepage-hero-piano.webp"
+                alt="Hands playing a grand piano"
                 fill
                 priority
                 sizes="100vw"

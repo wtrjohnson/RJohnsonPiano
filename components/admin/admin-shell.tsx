@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  BarChart3,
   ChevronDown,
   FileText,
   Home,
@@ -22,6 +23,7 @@ import { signOut } from "@/app/actions/auth";
 
 const primaryNav = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { label: "Page Text", href: "/admin/pages", icon: PencilLine },
   { label: "Blog", href: "/admin/blog", icon: Newspaper },
   { label: "Events", href: "/admin/events", icon: CalendarDays },
@@ -43,6 +45,7 @@ const quickNew = [
 
 const pageTitles = [
   ["/admin/pages", "Page Text"],
+  ["/admin/analytics", "Analytics"],
   ["/admin/blog", "Blog"],
   ["/admin/events", "Events"],
   ["/admin/policies", "Policies"],

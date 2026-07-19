@@ -19,6 +19,9 @@ export const env = {
   notificationEmail: process.env.NOTIFICATION_EMAIL ?? "r@renej.us",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+  gaPropertyId: process.env.GA_PROPERTY_ID,
+  googleClientEmail: process.env.GOOGLE_CLIENT_EMAIL,
+  googlePrivateKey: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
   googleSiteVerification: process.env.GOOGLE_SITE_VERIFICATION
 };
 

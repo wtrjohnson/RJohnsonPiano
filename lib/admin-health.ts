@@ -308,10 +308,20 @@ function getAnalyticsHealth(): HealthItem {
     };
   }
 
+  const hasReportingAccess = Boolean(env.gaPropertyId && env.googleClientEmail && env.googlePrivateKey);
+  if (!hasReportingAccess) {
+    return {
+      label: "Analytics",
+      status: "warning",
+      summary: "Tracking configured",
+      detail: "Google Analytics pageview tracking is enabled. Add GA_PROPERTY_ID, GOOGLE_CLIENT_EMAIL, and GOOGLE_PRIVATE_KEY to show reports in admin."
+    };
+  }
+
   return {
     label: "Analytics",
     status: "ok",
-    summary: "Google Analytics configured",
-    detail: `Tracking is enabled with ${env.gaMeasurementId}.`
+    summary: "Tracking and reports configured",
+    detail: `Tracking is enabled with ${env.gaMeasurementId}, and admin reports can use GA4 property ${env.gaPropertyId}.`
   };
 }

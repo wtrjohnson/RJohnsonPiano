@@ -30,6 +30,9 @@ Required environment variables:
 - `NOTIFICATION_EMAIL`: inquiry notification recipient, default `r@renej.us`.
 - `NEXT_PUBLIC_SITE_URL`: canonical app URL for magic links.
 - `NEXT_PUBLIC_GA_MEASUREMENT_ID`: optional Google Analytics measurement ID from the current site.
+- `GA_PROPERTY_ID`: optional GA4 property ID used for admin analytics reports.
+- `GOOGLE_CLIENT_EMAIL`: optional Google service account email with GA4 viewer access.
+- `GOOGLE_PRIVATE_KEY`: optional Google service account private key for GA4 Data API reads.
 - `GOOGLE_SITE_VERIFICATION`: optional Google Search Console verification token.
 
 If `DATABASE_URL` is not set, the public website uses built-in starter content and the admin login shows a local dev sign-in button. Admin mutations require a database.

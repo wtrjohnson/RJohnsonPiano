@@ -9,6 +9,17 @@ function parseEmailList(value: string | undefined, fallbackEmail: string) {
   return Array.from(new Set([...(emails ?? []), fallbackEmail.toLowerCase()]));
 }
 
+function parsePrivateKey(value: string | undefined) {
+  if (!value) {
+    return undefined;
+  }
+
+  return value
+    .trim()
+    .replace(/^['"]|['"]$/g, "")
+    .replace(/\\n/g, "\n");
+}
+
 export const env = {
   databaseUrl: process.env.DATABASE_URL,
   resendApiKey: process.env.RESEND_API_KEY,
@@ -21,7 +32,7 @@ export const env = {
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
   gaPropertyId: process.env.GA_PROPERTY_ID,
   googleClientEmail: process.env.GOOGLE_CLIENT_EMAIL,
-  googlePrivateKey: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+  googlePrivateKey: parsePrivateKey(process.env.GOOGLE_PRIVATE_KEY),
   googleSiteVerification: process.env.GOOGLE_SITE_VERIFICATION
 };
 

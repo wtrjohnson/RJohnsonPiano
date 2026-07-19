@@ -170,7 +170,15 @@ function signJwt(header: Record<string, unknown>, payload: Record<string, unknow
   const signer = createSign("RSA-SHA256");
   signer.update(unsigned);
   signer.end();
-  const signature = signer.sign(env.googlePrivateKey);
+  let signature: Buffer;
+  try {
+    signature = signer.sign(env.googlePrivateKey);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("DECODER routines")) {
+      throw new Error("GOOGLE_PRIVATE_KEY is not a valid service-account private key. Paste the private_key value from the JSON key, including the BEGIN/END PRIVATE KEY lines.");
+    }
+    throw error;
+  }
   return `${unsigned}.${base64Url(signature)}`;
 }
 

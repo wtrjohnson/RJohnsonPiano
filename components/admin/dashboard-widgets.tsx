@@ -75,6 +75,7 @@ function shortStatusLabel(label: string) {
   return label
     .replace("Database connection", "Database")
     .replace("Resend email", "Resend")
+    .replace("Analytics", "Analytics")
     .replace("Admin auth secret", "Auth")
     .replace("Admin access code", "Access")
     .replace("Public site URL", "Site URL")

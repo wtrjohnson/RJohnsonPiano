@@ -29,5 +29,7 @@ Required environment variables:
 - `TEACHER_EMAIL`: approved admin email, default `r@renej.us`.
 - `NOTIFICATION_EMAIL`: inquiry notification recipient, default `r@renej.us`.
 - `NEXT_PUBLIC_SITE_URL`: canonical app URL for magic links.
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID`: optional Google Analytics measurement ID from the current site.
+- `GOOGLE_SITE_VERIFICATION`: optional Google Search Console verification token.
 
 If `DATABASE_URL` is not set, the public website uses built-in starter content and the admin login shows a local dev sign-in button. Admin mutations require a database.

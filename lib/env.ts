@@ -17,7 +17,9 @@ export const env = {
   teacherEmail,
   adminEmails: parseEmailList(process.env.ADMIN_EMAILS, teacherEmail),
   notificationEmail: process.env.NOTIFICATION_EMAIL ?? "r@renej.us",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+  googleSiteVerification: process.env.GOOGLE_SITE_VERIFICATION
 };
 
 export function hasDatabase() {

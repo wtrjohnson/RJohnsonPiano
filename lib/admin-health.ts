@@ -17,13 +17,14 @@ export type HealthItem = {
 
 export async function getAdminHealthItems(): Promise<HealthItem[]> {
   const database = await getDatabaseHealth();
-  const resend = getResendHealth();
+  const resend = await getResendHealth();
   const auth = getAuthHealth();
   const accessCode = getAccessCodeHealth();
   const siteUrl = getSiteUrlHealth();
   const emailTarget = getNotificationEmailHealth();
+  const analytics = getAnalyticsHealth();
 
-  return [database, resend, auth, accessCode, siteUrl, emailTarget];
+  return [database, resend, analytics, auth, accessCode, siteUrl, emailTarget];
 }
 
 async function getDatabaseHealth(): Promise<HealthItem> {
@@ -54,7 +55,19 @@ async function getDatabaseHealth(): Promise<HealthItem> {
   }
 }
 
-function getResendHealth(): HealthItem {
+type ResendLogSummary = {
+  id: string;
+  created_at: string;
+  endpoint: string;
+  method: string;
+  response_status: number;
+};
+
+type ResendLogDetail = ResendLogSummary & {
+  response_body?: unknown;
+};
+
+async function getResendHealth(): Promise<HealthItem> {
   if (!env.resendApiKey) {
     return {
       label: "Resend email",
@@ -64,12 +77,144 @@ function getResendHealth(): HealthItem {
     };
   }
 
-  return {
-    label: "Resend email",
-    status: "ok",
-    summary: "Configured",
-    detail: "RESEND_API_KEY is present. Live email delivery still depends on the Resend account/domain settings."
-  };
+  try {
+    const logs = await listResendLogs();
+    const unresolvedErrors = findUnresolvedResendErrors(logs);
+
+    if (unresolvedErrors.length) {
+      const details = await Promise.all(
+        unresolvedErrors.slice(0, 3).map(async (log) => ({
+          summary: log,
+          detail: await getResendLog(log.id)
+        }))
+      );
+      const detailText = details
+        .map(({ summary, detail }) => {
+          const status = detail?.response_status ?? summary.response_status;
+          const endpoint = detail?.endpoint ?? summary.endpoint;
+          const response = readableResponseBody(detail?.response_body);
+          return `${status ?? "Error"} ${endpoint ?? "Resend API"}${response ? `: ${response}` : ""}`;
+        })
+        .join(" ");
+
+      return {
+        label: "Resend email",
+        status: "error",
+        summary: `${unresolvedErrors.length} unresolved ${unresolvedErrors.length === 1 ? "API error" : "API errors"}`,
+        detail: detailText || "Recent Resend logs include 4xx or 5xx responses without a newer successful request for the same endpoint."
+      };
+    }
+
+    return {
+      label: "Resend email",
+      status: "ok",
+      summary: "Configured and healthy",
+      detail: logs.length
+        ? `Checked ${logs.length} recent Resend API ${logs.length === 1 ? "log" : "logs"} and found no unresolved errors.`
+        : "RESEND_API_KEY is present. Resend returned no recent API logs to review."
+    };
+  } catch (error) {
+    return {
+      label: "Resend email",
+      status: "warning",
+      summary: "Configured, logs unavailable",
+      detail: `RESEND_API_KEY is present, but the dashboard could not read Resend logs: ${messageFromError(error)}`
+    };
+  }
+}
+
+async function listResendLogs(): Promise<ResendLogSummary[]> {
+  const response = await fetch("https://api.resend.com/logs?limit=50", {
+    headers: {
+      Authorization: `Bearer ${env.resendApiKey}`,
+      "User-Agent": "rj-piano-admin-health/1.0"
+    },
+    cache: "no-store"
+  });
+  const json = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(readableResponseBody(json) || `Resend logs request failed with status ${response.status}.`);
+  }
+
+  const data = Array.isArray(json?.data) ? json.data : [];
+  return data.filter(isResendLogSummary);
+}
+
+async function getResendLog(id: string): Promise<ResendLogDetail | null> {
+  const response = await fetch(`https://api.resend.com/logs/${id}`, {
+    headers: {
+      Authorization: `Bearer ${env.resendApiKey}`,
+      "User-Agent": "rj-piano-admin-health/1.0"
+    },
+    cache: "no-store"
+  });
+  const json = await response.json().catch(() => null);
+
+  if (!response.ok || !isResendLogDetail(json)) {
+    return null;
+  }
+
+  return json;
+}
+
+function findUnresolvedResendErrors(logs: ResendLogSummary[]) {
+  const latestSuccessByRequest = new Map<string, number>();
+
+  for (const log of logs) {
+    const createdAt = Date.parse(log.created_at);
+    if (!Number.isFinite(createdAt) || log.response_status < 200 || log.response_status >= 300) {
+      continue;
+    }
+    const key = resendRequestKey(log);
+    const previous = latestSuccessByRequest.get(key) ?? 0;
+    latestSuccessByRequest.set(key, Math.max(previous, createdAt));
+  }
+
+  return logs.filter((log) => {
+    if (log.response_status < 400) {
+      return false;
+    }
+    const createdAt = Date.parse(log.created_at);
+    const latestSuccess = latestSuccessByRequest.get(resendRequestKey(log));
+    return !latestSuccess || !Number.isFinite(createdAt) || latestSuccess < createdAt;
+  });
+}
+
+function resendRequestKey(log: Pick<ResendLogSummary, "method" | "endpoint">) {
+  return `${log.method.toUpperCase()} ${log.endpoint}`;
+}
+
+function isResendLogSummary(value: any): value is ResendLogSummary {
+  return (
+    value &&
+    typeof value.id === "string" &&
+    typeof value.created_at === "string" &&
+    typeof value.endpoint === "string" &&
+    typeof value.method === "string" &&
+    typeof value.response_status === "number"
+  );
+}
+
+function isResendLogDetail(value: any): value is ResendLogDetail {
+  return isResendLogSummary(value);
+}
+
+function readableResponseBody(value: unknown) {
+  if (!value) {
+    return "";
+  }
+  if (typeof value === "string") {
+    return value.slice(0, 180);
+  }
+  if (typeof value === "object" && "message" in value && typeof value.message === "string") {
+    return value.message.slice(0, 180);
+  }
+  try {
+    return JSON.stringify(value).slice(0, 180);
+  } catch {
+    return "";
+  }
 }
 
 function getAuthHealth(): HealthItem {
@@ -150,5 +295,23 @@ function getNotificationEmailHealth(): HealthItem {
     status: "ok",
     summary: env.notificationEmail,
     detail: `${adminEmailCount} approved admin ${adminEmailCount === 1 ? "email" : "emails"} configured. Notification email is ${env.notificationEmail}.`
+  };
+}
+
+function getAnalyticsHealth(): HealthItem {
+  if (!env.gaMeasurementId) {
+    return {
+      label: "Analytics",
+      status: "warning",
+      summary: "Tracking ID missing",
+      detail: "Set NEXT_PUBLIC_GA_MEASUREMENT_ID to the Google Analytics measurement ID currently used by rjohnsonpiano.com."
+    };
+  }
+
+  return {
+    label: "Analytics",
+    status: "ok",
+    summary: "Google Analytics configured",
+    detail: `Tracking is enabled with ${env.gaMeasurementId}.`
   };
 }

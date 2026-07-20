@@ -92,15 +92,6 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
               <>
                 <h2 className="mt-3 text-2xl font-black leading-tight">{location}</h2>
                 {mapQuery !== location ? <p className="mt-2 font-semibold leading-7 text-black/64">{mapQuery}</p> : null}
-                <div className="mt-6 overflow-hidden rounded-tr-[56px] border-2 border-studioBlue bg-studioBlue">
-                  <iframe
-                    title={`Map for ${mapQuery}`}
-                    src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
-                    className="h-[340px] w-full bg-white"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
                 <Link href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`} target="_blank" rel="noreferrer" className="mt-5 inline-flex text-sm font-black uppercase tracking-[0.12em] text-studioBlue">
                   Open map
                 </Link>

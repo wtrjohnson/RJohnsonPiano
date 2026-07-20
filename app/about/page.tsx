@@ -16,11 +16,11 @@ const credentials = [
 const leadership = [
   "2026-present VMTA State Certification Chair",
   "2025-present NVMTA Social Events Coordinator",
-  "2022-2025 VMTA Recording Secretary",
-  "2019-2020 NVMTA Nomination Committee Chair",
   "2018-2021 Webmaster for NVMTA; 2021-present regular contributor to the NVMTA blog",
-  "2018 Liaison with Amadeus Orchestra to coordinate NVMTA Student Winners Performance of Concerto Competitions",
+  "2022-2025 VMTA Recording Secretary",
   "2013-2022 Led development of NVMTA's scheduling system (mtfest) from its inception, and served as a liaison for resolving technical issues, updating, and maintaining the site",
+  "2019-2020 NVMTA Nomination Committee Chair",
+  "2018 Liaison with Amadeus Orchestra to coordinate NVMTA Student Winners Performance of Concerto Competitions",
   "2017-2019 President of NVMTA; chaired committee to create the new nvmta.org website",
   "2016 Member-at-Large for NVMTA Executive Board",
   '2013 Honored by NVMTA as "Most Valuable Member" for work on mtfest',
@@ -29,11 +29,11 @@ const leadership = [
 ];
 
 const presentations = [
-  "NVMTA General Meeting Presentation 2020: Teaching Music Theory in Fun Ways with Virtual Lessons",
   '"Engage, Inspire, Connect: Building a Vibrant Local Music Teachers\' Association," MTNA National Conference 2026 Chicago',
+  "Creating Camaraderie with Adult Students, to be presented at the National MTNA Conference 2025",
   '"Policies That Shape Success!" VMTA State Conference 2025 at George Mason University',
   "Rediscovered Intermediate Level Music by Albert Rozin (1907-1987), presented at VMTA State Conference 2024",
-  "Creating Camaraderie with Adult Students, to be presented at the National MTNA Conference 2025"
+  "NVMTA General Meeting Presentation 2020: Teaching Music Theory in Fun Ways with Virtual Lessons"
 ];
 
 const publications = [

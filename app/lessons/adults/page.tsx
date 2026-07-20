@@ -9,7 +9,7 @@ const adultLessonDetails = [
   "Practice sight-reading",
   "Study theory in practical, musical ways",
   "Choose repertoire that fits your goals",
-  "Prepare music for informal adult gatherings when desired"
+  "Prepare music for informal adult gatherings"
 ];
 
 export default function AdultLessonsPage() {

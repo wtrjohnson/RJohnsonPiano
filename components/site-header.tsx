@@ -14,13 +14,13 @@ const nav = [
 const lessonLinks = [
   ["School-Age Students", "/lessons"],
   ["Adult Students", "/lessons/adults"],
-  ["Tuition", "/tuition"]
+  ["Tuition", "/tuition"],
+  ["Testimonials", "/testimonials"]
 ];
 
 const resourceLinks = [
   ["Studio Policies", "/policies"],
   ["Theory Resources", "/resources"],
-  ["Testimonials", "/testimonials"],
   ["Medley Blog", "/blog"]
 ];
 

@@ -16,10 +16,8 @@ const privateLessonDetails = [
 ];
 
 const festivals = [
-  ["Fall Festival", "emphasizes Contemporary music. I usually register the top 10 best prepared students for this event."],
+  ["Fall Festival (optional)", "emphasizes Contemporary music. I usually register the top 10 best prepared students for this event."],
   ["Theory Mastery Day", "has graded tests up to level 12. These are provided from VMTA and required for all of my students except for primer level."],
-  ["Piano Ensemble Festival", "is for duets/trios. Optional."],
-  ["Piano Concertos", "are played on two pianos (available in the studio)."],
   ["Bach/Baroque Festival/Competition", "is for music by Bach or other composers who lived from 1600-1750. This is an option usually after at least three years of piano study and by invitation."],
   ["Composition Contests", "One of the NVMTA Composition contest winners is chosen each year to have their piece orchestrated by the McLean Symphony. There are also some $$ prizes. I also encourage students to participate in the PTA Reflections Contest."],
   ["Sonata Festival", "is sponsored by NVMTA and is held in the Spring. I usually register the top 10 best prepared students for this event. (optional)"]

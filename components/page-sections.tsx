@@ -45,7 +45,13 @@ function PageSectionBlock({ section }: { section: PageSection }) {
           {section.imageUrl ? (
             <div className="overflow-hidden rounded-t-[56px] border-2 border-studioBlue">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={section.imageUrl} alt={section.imageAlt || section.title} className="aspect-[4/3] h-full w-full object-cover" />
+              <img
+                src={section.imageUrl}
+                alt={section.imageAlt || section.title}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] h-full w-full object-cover"
+              />
             </div>
           ) : null}
           <div className="flex flex-col justify-center">

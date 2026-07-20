@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { recordAdminError } from "@/lib/admin-error-log";
+import { getAdminEmail } from "@/lib/auth";
 
 export async function POST(request: Request) {
+  const email = await getAdminEmail();
+  if (!email) {
+    return NextResponse.json({ ok: false }, { status: 401 });
+  }
+
   const body = await request.json().catch(() => null);
 
   recordAdminError({

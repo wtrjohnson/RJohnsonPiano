@@ -19,7 +19,6 @@ export function RichTextEditor({
   onChange?: (value: string) => void;
 }) {
   const editorRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const onChangeRef = useRef(onChange);
   const [html, setHtml] = useState(defaultValue ?? "");
 
@@ -59,17 +58,6 @@ export function RichTextEditor({
     runCommand("insertImage", url);
   }
 
-  function uploadImage(file: File | undefined) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") return;
-      runCommand("insertImage", reader.result);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    };
-    reader.readAsDataURL(file);
-  }
-
   return (
     <div className="grid gap-2">
       <input type="hidden" name={name} value={html} maxLength={maxLength} />
@@ -107,21 +95,10 @@ export function RichTextEditor({
           <ImageIcon size={16} />
           <Plus size={13} />
         </ToolbarButton>
-        <ToolbarButton label="Upload image" onClick={() => fileInputRef.current?.click()}>
-          <Plus size={16} />
-          <ImageIcon size={16} />
-        </ToolbarButton>
         <ToolbarButton label="Clear formatting" onClick={() => runCommand("removeFormat")}>
           <RemoveFormatting size={16} />
         </ToolbarButton>
       </div>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(event) => uploadImage(event.target.files?.[0])}
-      />
       <div
         ref={editorRef}
         contentEditable

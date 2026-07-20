@@ -129,7 +129,7 @@ export default async function LessonsPage() {
           </div>
           <div className="relative overflow-hidden rounded-t-[64px] border-2 border-studioBlue">
             <Image
-              src="/Studio.jpg_files/_DSC2627.jpg"
+              src="/studio-lesson-materials.jpg"
               alt="Piano studio with lesson materials"
               width={1200}
               height={800}

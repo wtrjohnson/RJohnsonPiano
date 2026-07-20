@@ -5,6 +5,7 @@ import { leads } from "@/db/schema";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { escapeHtml, escapeHtmlWithBreaks } from "@/lib/html";
+import { assertRateLimit } from "@/lib/rate-limit";
 import { leadSchema } from "@/lib/validation";
 
 export type LeadState = {
@@ -23,6 +24,16 @@ const subjectLabels: Record<string, string> = {
 };
 
 export async function submitLead(_: LeadState, formData: FormData): Promise<LeadState> {
+  try {
+    await assertRateLimit({ action: "lead-submit", limit: 4, windowMs: 1000 * 60 * 15 });
+  } catch {
+    return { ok: false, message: "Too many messages were sent from this connection. Please try again later." };
+  }
+
+  if (String(formData.get("website") ?? "")) {
+    return { ok: true, message: "Thank you. Your inquiry has been sent, and Rene will follow up soon." };
+  }
+
   const raw = Object.fromEntries(formData);
   const parsed = leadSchema.safeParse(raw);
   if (!parsed.success) {

@@ -1,18 +1,19 @@
 import { z } from "zod";
+import { isSafeHref, isSafeImageSrc } from "@/lib/safe-url";
 
 export const leadSchema = z.object({
-  firstName: z.string().min(1, "Please enter your first name."),
-  lastName: z.string().min(1, "Please enter your last name."),
-  email: z.string().email("Please enter a valid email address."),
+  firstName: z.string().trim().min(1, "Please enter your first name.").max(80),
+  lastName: z.string().trim().min(1, "Please enter your last name.").max(80),
+  email: z.string().trim().email("Please enter a valid email address.").max(180),
   subject: z.enum(["lessons", "availability", "tuition", "policies", "events", "blog", "other"]),
-  otherSubject: z.string().optional(),
-  studentType: z.string().optional(),
-  childAge: z.string().optional(),
-  referralSource: z.string().optional(),
-  hasPiano: z.string().optional(),
-  experience: z.string().optional(),
-  goals: z.string().optional(),
-  message: z.string().min(10, "Please share a little more about what you are looking for.")
+  otherSubject: z.string().trim().max(120).optional(),
+  studentType: z.string().trim().max(40).optional(),
+  childAge: z.string().trim().max(120).optional(),
+  referralSource: z.string().trim().max(240).optional(),
+  hasPiano: z.string().trim().max(80).optional(),
+  experience: z.string().trim().max(1200).optional(),
+  goals: z.string().trim().max(1200).optional(),
+  message: z.string().trim().min(10, "Please share a little more about what you are looking for.").max(2000)
 }).superRefine((value, context) => {
   if (value.subject === "other" && !value.otherSubject?.trim()) {
     context.addIssue({
@@ -28,7 +29,7 @@ export const blogPostSchema = z.object({
   slug: z.string().min(3).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   excerpt: z.string().min(10),
   body: z.string().min(20),
-  imageUrl: z.string().optional(),
+  imageUrl: z.string().optional().refine(isSafeImageSrc, "Use a valid http(s) or site image URL."),
   status: z.enum(["draft", "published"]),
   publishedAt: z.string().optional()
 });
@@ -40,7 +41,7 @@ export const eventSchema = z.object({
   location: z.string().optional(),
   startAt: z.string().min(1),
   endAt: z.string().optional(),
-  externalUrl: z.string().optional(),
+  externalUrl: z.string().optional().refine(isSafeHref, "Use a valid http(s), mail, phone, or site URL."),
   isPublished: z.coerce.boolean().default(true)
 });
 
@@ -53,7 +54,7 @@ export const policySchema = z.object({
 export const resourceSchema = z.object({
   title: z.string().min(3),
   description: z.string().optional(),
-  url: z.string().url(),
+  url: z.string().url().refine((value) => /^https?:\/\//i.test(value), "Use an http(s) URL."),
   category: z.string().min(2),
   sortOrder: z.coerce.number().int().default(0),
   isPublished: z.coerce.boolean().default(true)
@@ -74,10 +75,10 @@ export const pageSectionSchema = z.object({
   title: z.string().min(2).max(180),
   body: z.string().optional(),
   listItems: z.string().optional(),
-  imageUrl: z.string().optional(),
+  imageUrl: z.string().optional().refine(isSafeImageSrc, "Use a valid http(s) or site image URL."),
   imageAlt: z.string().max(180).optional(),
   ctaLabel: z.string().max(80).optional(),
-  ctaHref: z.string().optional(),
+  ctaHref: z.string().optional().refine(isSafeHref, "Use a valid http(s), mail, phone, or site URL."),
   sortOrder: z.coerce.number().int().default(0),
   isPublished: z.coerce.boolean().default(true)
 });

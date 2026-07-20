@@ -11,6 +11,7 @@ export function LeadForm() {
 
   return (
     <form action={action} className="grid gap-5 py-8">
+      <input name="website" type="text" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="First name" name="firstName" required />
         <Field label="Last name" name="lastName" required />

@@ -7,6 +7,8 @@ import { db } from "@/db";
 import { blogPosts, events, leads, pageContent, pageSections, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { getPageContentDefinition } from "@/lib/page-content";
+import { safeHref, safeImageSrc } from "@/lib/safe-url";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 import { normalizeTuitionPricingConfig } from "@/lib/tuition-pricing";
 import {
   blogPostSchema,
@@ -37,7 +39,9 @@ export async function saveBlogPost(formData: FormData) {
   const parsed = blogPostSchema.parse(formObject(formData));
   const values = {
     ...parsed,
-    imageUrl: parsed.imageUrl || null,
+    imageUrl: safeImageSrc(parsed.imageUrl) || null,
+    excerpt: sanitizeHtml(parsed.excerpt),
+    body: sanitizeHtml(parsed.body),
     publishedAt: parsed.publishedAt ? new Date(parsed.publishedAt) : null,
     updatedAt: new Date()
   };
@@ -65,9 +69,9 @@ export async function saveEvent(formData: FormData) {
   const parsed = eventSchema.parse(raw);
   const values = {
     ...parsed,
-    description: parsed.description ?? "",
+    description: sanitizeHtml(parsed.description ?? ""),
     location: parsed.location ?? "",
-    externalUrl: parsed.externalUrl || null,
+    externalUrl: safeHref(parsed.externalUrl) || null,
     startAt: new Date(parsed.startAt),
     endAt: parsed.endAt ? new Date(parsed.endAt) : null,
     updatedAt: new Date()
@@ -92,6 +96,7 @@ export async function savePolicy(formData: FormData) {
   await requireAdmin();
   const parsed = policySchema.parse(formObject(formData));
   const values = { ...parsed, updatedAt: new Date() };
+  values.body = sanitizeHtml(values.body);
   const id = maybeId(formData);
   const database = needDb();
   if (id) await database.update(policySections).set(values).where(eq(policySections.id, id));
@@ -116,7 +121,8 @@ export async function savePageContent(formData: FormData) {
 
   const database = needDb();
   for (const field of definition.fields) {
-    const rawValue = String(formData.get(field.key) ?? "").trim();
+    const submittedValue = String(formData.get(field.key) ?? "").trim();
+    const rawValue = field.type === "textarea" ? sanitizeHtml(submittedValue) : submittedValue;
     const value = rawValue || field.defaultValue;
     if (value.length > field.maxLength) {
       throw new Error(`${field.label} must be ${field.maxLength} characters or fewer.`);
@@ -169,12 +175,12 @@ export async function savePageSection(formData: FormData) {
     sectionType: parsed.sectionType,
     eyebrow: parsed.eyebrow?.trim() ?? "",
     title: parsed.title.trim(),
-    body: parsed.body?.trim() ?? "",
+    body: sanitizeHtml(parsed.body?.trim() ?? ""),
     listItems: parsed.listItems?.trim() ?? "",
-    imageUrl: parsed.imageUrl?.trim() ?? "",
+    imageUrl: safeImageSrc(parsed.imageUrl),
     imageAlt: parsed.imageAlt?.trim() ?? "",
     ctaLabel: parsed.ctaLabel?.trim() ?? "",
-    ctaHref: parsed.ctaHref?.trim() ?? "",
+    ctaHref: safeHref(parsed.ctaHref),
     sortOrder: parsed.sortOrder,
     isPublished: parsed.isPublished,
     updatedAt: new Date()
@@ -207,6 +213,8 @@ export async function saveResource(formData: FormData) {
   const raw = formObject(formData);
   raw.isPublished = formData.get("isPublished") === "true";
   const parsed = resourceSchema.parse(raw);
+  parsed.description = sanitizeHtml(parsed.description ?? "");
+  parsed.url = safeHref(parsed.url);
   const id = maybeId(formData);
   const database = needDb();
   if (id) await database.update(resources).set(parsed).where(eq(resources.id, id));
@@ -228,6 +236,7 @@ export async function saveTestimonial(formData: FormData) {
   const raw = formObject(formData);
   raw.isPublished = formData.get("isPublished") === "true";
   const parsed = testimonialSchema.parse(raw);
+  parsed.quote = sanitizeHtml(parsed.quote);
   const id = maybeId(formData);
   const database = needDb();
   if (id) await database.update(testimonials).set(parsed).where(eq(testimonials.id, id));
@@ -260,7 +269,7 @@ export async function saveTuition(formData: FormData) {
     festivalFee: String(parsed.festivalFee),
     lateFee: String(parsed.lateFee),
     bookFeePreset: String(parsed.bookFeePreset),
-    paymentInstructions: parsed.paymentInstructions,
+    paymentInstructions: sanitizeHtml(parsed.paymentInstructions),
     isActive: parsed.isActive,
     updatedAt: new Date()
   };

@@ -95,6 +95,10 @@ export async function requireAdmin() {
 
 export async function signOutAdmin() {
   const cookieStore = await cookies();
+  const token = cookieStore.get(cookieName)?.value;
+  if (db && token) {
+    await db.delete(adminSessions).where(eq(adminSessions.tokenHash, hashToken(token)));
+  }
   cookieStore.delete(cookieName);
 }
 

@@ -34,5 +34,10 @@ Required environment variables:
 - `GOOGLE_CLIENT_EMAIL`: optional Google service account email with GA4 viewer access.
 - `GOOGLE_PRIVATE_KEY`: optional Google service account private key for GA4 Data API reads.
 - `GOOGLE_SITE_VERIFICATION`: optional Google Search Console verification token.
+- `MAINTENANCE_MODE`: set to `true` to show the maintenance screen on public pages while keeping `/admin` available.
 
 If `DATABASE_URL` is not set, the public website uses built-in starter content and the admin login shows a local dev sign-in button. Admin mutations require a database.
+
+## Maintenance mode
+
+Set `MAINTENANCE_MODE=true` in Vercel and redeploy to show the maintenance screen during a domain transition. Public pages will display `/maintenance`, while `/admin`, admin API routes, and static assets remain available. Remove the variable or set it to `false` and redeploy when the site should go live again.

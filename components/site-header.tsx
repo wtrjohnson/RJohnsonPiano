@@ -49,7 +49,7 @@ export function SiteHeader() {
     return () => observer.disconnect();
   }, [isHome]);
 
-  if (pathname === "/hero-lab" || pathname.startsWith("/admin")) {
+  if (pathname === "/hero-lab" || pathname === "/maintenance" || pathname.startsWith("/admin")) {
     return null;
   }
 

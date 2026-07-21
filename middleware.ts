@@ -22,7 +22,7 @@ export function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/maintenance";
     url.search = "";
-    return NextResponse.rewrite(url);
+    return NextResponse.redirect(url);
   }
 
   if (!isAdminRoute || isLoginRoute || isAdminApi) {

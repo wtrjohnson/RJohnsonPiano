@@ -23,7 +23,7 @@ const familyLinks = [
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname.startsWith("/admin")) return null;
+  if (pathname === "/maintenance" || pathname.startsWith("/admin")) return null;
 
   return (
     <footer className="no-print border-t-2 border-black bg-studioBlue text-white">

@@ -25,7 +25,7 @@ type FestivalReceiptItem = {
 
 const receiptStudio = {
   name: "Piano Studio of Rene Johnson",
-  address: "3800 18th St N, Arlington, VA 22202",
+  address: "3800 18th St N, Arlington, VA 22207",
   email: "r@renej.us",
   phone: "(703) 362-4699",
   zelle: "r@renej.us or 703-362-4699"

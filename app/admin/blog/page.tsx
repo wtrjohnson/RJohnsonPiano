@@ -2,12 +2,14 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { deleteBlogPost, saveBlogPost } from "@/app/actions/admin";
 import { AdminBlogList } from "@/components/admin/admin-blog-list";
+import { BlogTagPicker } from "@/components/admin/blog-tag-picker";
 import { FormSaveStatus } from "@/components/admin/form-save-status";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { SaveButton, TextInput } from "@/components/admin/admin-form";
 import { UndoableDeleteButton } from "@/components/admin/undoable-delete-button";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
 import { requireAdmin } from "@/lib/auth";
+import { blogTagOptions } from "@/lib/blog-topics";
 import { getAllPosts } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
 
@@ -24,7 +26,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams?: P
   const databaseReady = hasDatabase();
 
   if (params.new || editing) {
-    return <BlogEditor post={editing} canSave={databaseReady} />;
+    return <BlogEditor post={editing} canSave={databaseReady} tagOptions={blogTagOptions(posts)} />;
   }
 
   return (
@@ -44,7 +46,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams?: P
   );
 }
 
-function BlogEditor({ post, canSave }: { post?: any; canSave: boolean }) {
+function BlogEditor({ post, canSave, tagOptions }: { post?: any; canSave: boolean; tagOptions: string[] }) {
   const isPublished = post?.status === "published";
 
   return (
@@ -120,7 +122,7 @@ function BlogEditor({ post, canSave }: { post?: any; canSave: boolean }) {
             </select>
           </label>
 
-          <TextInput name="tags" label="Tags" defaultValue={post?.tags ?? ""} required={false} />
+          <BlogTagPicker name="tags" label="Tags" defaultValue={post?.tags ?? ""} options={tagOptions} />
 
           <RichTextEditor name="body" label="Body" defaultValue={post?.body} allowImageUpload />
 

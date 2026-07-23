@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { SaveButton } from "@/components/admin/admin-form";
+import { FormSaveStatus } from "@/components/admin/form-save-status";
+import { UndoableDeleteButton } from "@/components/admin/undoable-delete-button";
 
 export function getIndexParam(value?: string) {
   const index = Number(value);
@@ -64,16 +66,15 @@ export function EditorActions({
         </button>
       )}
       {canSave && isEditing && deleteId ? (
-        <button
-          formAction={deleteAction}
+        <UndoableDeleteButton
+          action={deleteAction}
           name="id"
           value={deleteId}
-          className="inline-flex w-fit items-center gap-2 border-2 border-red-700 bg-white px-4 py-3 text-sm font-black text-red-700 transition hover:bg-red-700 hover:text-white"
-        >
-          <Trash2 size={16} />
-          {deleteLabel}
-        </button>
+          label={deleteLabel}
+          pendingMessage="Item will be deleted."
+        />
       ) : null}
+      <FormSaveStatus canSave={canSave} saveLabel={saveLabel} />
     </div>
   );
 }

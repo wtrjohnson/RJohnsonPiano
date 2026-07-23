@@ -1,7 +1,9 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { FormSaveStatus } from "@/components/admin/form-save-status";
+import { UndoableDeleteButton } from "@/components/admin/undoable-delete-button";
 import type { AdultTuitionOption, FestivalPaymentOption, SchoolTuitionPrice, TuitionPricingConfig } from "@/lib/tuition-pricing";
 
 type Props = {
@@ -17,7 +19,7 @@ export function TuitionPricingEditor({ config, action, canSave }: Props) {
   const value = useMemo(() => JSON.stringify({ schoolPrices, festivalOptions, adultOptions }), [adultOptions, festivalOptions, schoolPrices]);
 
   return (
-    <form action={action} className="grid gap-10 py-8">
+    <form action={action} className="grid min-w-0 gap-10 py-8">
       <input type="hidden" name="config" value={value} />
       <PricingSection
         title="School-age tuition prices"
@@ -38,9 +40,9 @@ export function TuitionPricingEditor({ config, action, canSave }: Props) {
           ])
         }
       >
-        <div className="grid gap-3">
+        <div className="grid min-w-0 gap-3">
           {schoolPrices.map((row, index) => (
-            <div key={index} className="grid gap-3 border-2 border-black/12 p-3 lg:grid-cols-[1fr_1fr_1fr_1fr_110px_110px_100px_auto]">
+            <div key={index} className="grid min-w-0 gap-3 border-2 border-black/12 p-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_110px_110px_100px_auto]">
               <Input label="Term" value={row.termName} onChange={(termName) => updateRow(setSchoolPrices, index, { termName })} />
               <Input label="Due" value={row.dueDateLabel} onChange={(dueDateLabel) => updateRow(setSchoolPrices, index, { dueDateLabel })} />
               <Input label="Start" type="date" value={row.termStartDate} onChange={(termStartDate) => updateRow(setSchoolPrices, index, { termStartDate })} />
@@ -63,9 +65,9 @@ export function TuitionPricingEditor({ config, action, canSave }: Props) {
         description="Each active festival appears in the Festival Payments calculator."
         onAdd={() => setFestivalOptions((current) => [...current, { name: "New festival", fee: 0, sortOrder: current.length + 1, isActive: true }])}
       >
-        <div className="grid gap-3">
+        <div className="grid min-w-0 gap-3">
           {festivalOptions.map((row, index) => (
-            <div key={index} className="grid gap-3 border-2 border-black/12 p-3 md:grid-cols-[1fr_120px_120px_auto]">
+            <div key={index} className="grid min-w-0 gap-3 border-2 border-black/12 p-3 md:grid-cols-[minmax(0,1fr)_120px_120px_auto]">
               <Input label="Name" value={row.name} onChange={(name) => updateRow(setFestivalOptions, index, { name })} />
               <Input label="Fee" type="number" value={String(row.fee)} onChange={(fee) => updateRow(setFestivalOptions, index, { fee: Number(fee) })} />
               <Input label="Order" type="number" value={String(row.sortOrder)} onChange={(sortOrder) => updateRow(setFestivalOptions, index, { sortOrder: Number(sortOrder) })} />
@@ -89,9 +91,9 @@ export function TuitionPricingEditor({ config, action, canSave }: Props) {
           ])
         }
       >
-        <div className="grid gap-3">
+        <div className="grid min-w-0 gap-3">
           {adultOptions.map((row, index) => (
-            <div key={index} className="grid gap-3 border-2 border-black/12 p-3 lg:grid-cols-[1fr_100px_110px_110px_110px_110px_auto]">
+            <div key={index} className="grid min-w-0 gap-3 border-2 border-black/12 p-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_100px_110px_110px_110px_110px_auto]">
               <Input label="Label" value={row.label} onChange={(label) => updateRow(setAdultOptions, index, { label })} />
               <Input label="Minutes" value={row.lessonLength} onChange={(lessonLength) => updateRow(setAdultOptions, index, { lessonLength })} />
               <Input label="Rate" type="number" value={String(row.rate)} onChange={(rate) => updateRow(setAdultOptions, index, { rate: Number(rate) })} />
@@ -114,15 +116,16 @@ export function TuitionPricingEditor({ config, action, canSave }: Props) {
       <button disabled={!canSave} className="studio-button w-fit rounded-tr-[30px] px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50">
         Save tuition pricing
       </button>
+      <FormSaveStatus canSave={canSave} saveLabel="Save pricing" />
     </form>
   );
 }
 
 function PricingSection({ title, description, onAdd, children }: { title: string; description: string; onAdd: () => void; children: React.ReactNode }) {
   return (
-    <section className="border-t-2 border-black/12 pt-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+    <section className="min-w-0 border-t-2 border-black/12 pt-6">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-2xl font-black">{title}</h2>
           <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-black/58">{description}</p>
         </div>
@@ -131,30 +134,34 @@ function PricingSection({ title, description, onAdd, children }: { title: string
           Add row
         </button>
       </div>
-      <div className="mt-5">{children}</div>
+      <div className="mt-5 min-w-0">{children}</div>
     </section>
   );
 }
 
 function Input({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
   return (
-    <label className="grid gap-1 text-xs font-black uppercase tracking-[0.08em] text-black/50">
+    <label className="grid min-w-0 gap-1 text-xs font-black uppercase tracking-[0.08em] text-black/50">
       {label}
-      <input value={value} onChange={(event) => onChange(event.target.value)} type={type} className="border-2 border-black bg-white px-3 py-2 text-sm font-semibold normal-case tracking-normal text-black outline-none focus:border-studioBlue" />
+      <input value={value} onChange={(event) => onChange(event.target.value)} type={type} className="min-w-0 border-2 border-black bg-white px-3 py-2 text-sm font-semibold normal-case tracking-normal text-black outline-none focus:border-studioBlue" />
     </label>
   );
 }
 
 function RowActions({ checked, onToggle, onRemove }: { checked: boolean; onToggle: (checked: boolean) => void; onRemove: () => void }) {
   return (
-    <div className="flex items-end gap-3">
+    <div className="flex min-w-0 items-end gap-3">
       <label className="flex items-center gap-2 pb-3 text-sm font-semibold">
         <input type="checkbox" checked={checked} onChange={(event) => onToggle(event.target.checked)} />
         Active
       </label>
-      <button type="button" onClick={onRemove} aria-label="Remove row" className="mb-1 border-2 border-red-700 p-2 text-red-700 transition hover:bg-red-700 hover:text-white">
-        <Trash2 size={16} />
-      </button>
+      <UndoableDeleteButton
+        onConfirm={onRemove}
+        label=""
+        ariaLabel="Remove row"
+        pendingMessage="Row will be removed."
+        className="mb-1 border-2 border-red-700 p-2 text-red-700 transition hover:bg-red-700 hover:text-white"
+      />
     </div>
   );
 }

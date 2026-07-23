@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { UndoableDeleteButton } from "@/components/admin/undoable-delete-button";
 
 export function TextInput({
   name,
@@ -95,10 +95,11 @@ export function DeleteButton({ action, id }: { action: (formData: FormData) => P
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
-      <button className="inline-flex items-center gap-2 rounded-md border border-red-200 px-3 py-2 text-sm font-semibold text-red-700">
-        <Trash2 size={16} />
-        Delete
-      </button>
+      <UndoableDeleteButton
+        label="Delete"
+        pendingMessage="Item will be deleted."
+        className="inline-flex items-center gap-2 rounded-md border border-red-200 px-3 py-2 text-sm font-semibold text-red-700"
+      />
     </form>
   );
 }

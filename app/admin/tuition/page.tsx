@@ -10,8 +10,8 @@ export default async function AdminTuitionPage() {
   const databaseReady = hasDatabase();
 
   return (
-    <section className="bg-white">
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="min-w-0 overflow-x-hidden bg-white">
+      <div className="mx-auto min-w-0 max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="border-b-2 border-black pb-8">
           <div>
             <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Admin editing mode</p>

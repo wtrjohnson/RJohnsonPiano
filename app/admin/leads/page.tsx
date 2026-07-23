@@ -1,5 +1,5 @@
-import { Trash2 } from "lucide-react";
 import { deleteLead, updateLeadStatus } from "@/app/actions/admin";
+import { UndoableDeleteButton } from "@/components/admin/undoable-delete-button";
 import { requireAdmin } from "@/lib/auth";
 import { getLeads } from "@/lib/content";
 import { formatDateTime } from "@/lib/format";
@@ -51,10 +51,12 @@ export default async function AdminLeadsPage() {
                   </form>
                   <form action={deleteLead}>
                     <input type="hidden" name="id" value={lead.id} />
-                    <button className="inline-flex items-center gap-2 border-2 border-red-700 bg-white px-3 py-2 text-sm font-black text-red-700 transition hover:bg-red-700 hover:text-white">
-                      <Trash2 size={15} />
-                      Delete
-                    </button>
+                    <UndoableDeleteButton
+                      label="Delete"
+                      pendingMessage="Lead will be deleted."
+                      className="inline-flex items-center gap-2 border-2 border-red-700 bg-white px-3 py-2 text-sm font-black text-red-700 transition hover:bg-red-700 hover:text-white"
+                      iconSize={15}
+                    />
                   </form>
                 </div>
               </div>

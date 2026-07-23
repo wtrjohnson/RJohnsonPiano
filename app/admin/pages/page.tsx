@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pencil, Plus, RotateCcw } from "lucide-react";
 import { deletePageSection, resetPageContent, savePageContent, savePageSection } from "@/app/actions/admin";
 import { TextArea, TextInput } from "@/components/admin/admin-form";
+import { FormSaveStatus } from "@/components/admin/form-save-status";
 import { PageContentFields } from "@/components/admin/page-content-fields";
 import { Checkbox, EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
@@ -92,6 +93,7 @@ export default async function AdminPagesPage({
                     Reset this page
                   </button>
                 ) : null}
+                <FormSaveStatus canSave={canSave} saveLabel="Save page text" />
               </div>
             </form>
 

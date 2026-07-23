@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { deleteBlogPost, saveBlogPost } from "@/app/actions/admin";
 import { AdminBlogList } from "@/components/admin/admin-blog-list";
+import { FormSaveStatus } from "@/components/admin/form-save-status";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { SaveButton, TextInput } from "@/components/admin/admin-form";
+import { UndoableDeleteButton } from "@/components/admin/undoable-delete-button";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
 import { inferBlogTopic } from "@/lib/blog-topics";
 import { requireAdmin } from "@/lib/auth";
@@ -129,16 +131,15 @@ function BlogEditor({ post, canSave }: { post?: any; canSave: boolean }) {
               </button>
             )}
             {canSave && post?.id ? (
-              <button
-                formAction={deleteBlogPost}
+              <UndoableDeleteButton
+                action={deleteBlogPost}
                 name="id"
                 value={post.id}
-                className="inline-flex w-fit items-center gap-2 border-2 border-red-700 bg-white px-4 py-3 text-sm font-black text-red-700 transition hover:bg-red-700 hover:text-white"
-              >
-                <Trash2 size={16} />
-                Delete post
-              </button>
+                label="Delete post"
+                pendingMessage="Post will be deleted."
+              />
             ) : null}
+            <FormSaveStatus canSave={canSave} saveLabel={post ? "Update post" : "Create post"} />
           </div>
         </form>
       </div>

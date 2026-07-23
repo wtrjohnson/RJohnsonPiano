@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { deleteResource, saveResource } from "@/app/actions/admin";
 import { SaveButton, TextInput } from "@/components/admin/admin-form";
+import { FormSaveStatus } from "@/components/admin/form-save-status";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { AdminDrawer, EditableRegion, VisualAdminPage, getNumericParam, itemId } from "@/components/admin/visual-editor";
 import { RichTextContent } from "@/components/rich-text-content";
@@ -80,6 +81,7 @@ function ResourceForm({ resource }: { resource?: any }) {
         Published
       </label>
       <SaveButton label={resource ? "Update resource" : "Create resource"} />
+      <FormSaveStatus canSave={true} saveLabel={resource ? "Update resource" : "Create resource"} />
     </form>
   );
 }

@@ -93,6 +93,7 @@ function BlogEditor({ post, canSave }: { post?: any; canSave: boolean }) {
               rows={4}
               defaultValue={post?.excerpt ?? ""}
               required
+              minLength={10}
               className="border-2 border-black bg-white px-4 py-3 text-base font-semibold normal-case leading-7 tracking-normal text-black outline-none focus:border-studioBlue"
             />
           </label>

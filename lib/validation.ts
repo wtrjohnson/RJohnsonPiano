@@ -27,7 +27,7 @@ export const leadSchema = z.object({
 export const blogPostSchema = z.object({
   title: z.string().min(3),
   slug: z.string().min(3).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  excerpt: z.string().min(10),
+  excerpt: z.string().min(10, "Excerpt must be at least 10 characters."),
   body: z.string().min(20),
   imageUrl: z.string().optional().refine(isSafeImageSrc, "Use a valid http(s) or site image URL."),
   status: z.enum(["draft", "published"]),

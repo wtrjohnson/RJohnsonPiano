@@ -34,6 +34,7 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
         <div className="grid gap-5 md:grid-cols-2">
           {resources.map((resource) => {
             const id = itemId(resource);
+            const resourceUrl = resource.url?.trim();
             return (
               <EditableRegion
                 key={resource.title}
@@ -48,9 +49,11 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
                   </p>
                   <h3 className="mt-2 text-2xl font-black">{resource.title}</h3>
                   <RichTextContent html={resource.description} className="mt-3 font-medium leading-7 text-black/70" />
-                  <Link href={resource.url} className="mt-5 inline-flex font-semibold text-studioBlue">
-                    Resource link
-                  </Link>
+                  {resourceUrl ? (
+                    <Link href={resourceUrl} className="mt-5 inline-flex font-semibold text-studioBlue">
+                      Resource link
+                    </Link>
+                  ) : null}
                 </article>
               </EditableRegion>
             );
@@ -69,7 +72,7 @@ function ResourceForm({ resource }: { resource?: any }) {
         <TextInput name="title" label="Title" defaultValue={resource?.title} />
         <TextInput name="category" label="Category" defaultValue={resource?.category ?? "Theory"} />
       </div>
-      <TextInput name="url" label="URL" defaultValue={resource?.url} />
+      <TextInput name="url" label="URL" defaultValue={resource?.url} required={false} />
       <RichTextEditor name="description" label="Description" defaultValue={resource?.description} minHeight="min-h-[220px]" />
       <TextInput name="sortOrder" label="Order" type="number" defaultValue={resource?.sortOrder ?? 0} />
       <label className="flex items-center gap-2 text-sm font-medium">

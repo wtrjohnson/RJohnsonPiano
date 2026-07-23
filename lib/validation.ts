@@ -54,7 +54,10 @@ export const policySchema = z.object({
 export const resourceSchema = z.object({
   title: z.string().min(3),
   description: z.string().optional(),
-  url: z.string().url().refine((value) => /^https?:\/\//i.test(value), "Use an http(s) URL."),
+  url: z
+    .string()
+    .trim()
+    .refine((value) => !value || (z.string().url().safeParse(value).success && /^https?:\/\//i.test(value)), "Use an http(s) URL."),
   category: z.string().min(2),
   sortOrder: z.coerce.number().int().default(0),
   isPublished: z.coerce.boolean().default(true)

@@ -120,7 +120,7 @@ function BlogEditor({ post, canSave }: { post?: any; canSave: boolean }) {
             </select>
           </label>
 
-          <RichTextEditor name="body" label="Body" defaultValue={post?.body} />
+          <RichTextEditor name="body" label="Body" defaultValue={post?.body} allowImageUpload />
 
           <div className="flex flex-col gap-3 border-t-2 border-black pt-6 sm:flex-row sm:items-center sm:justify-between">
             {canSave ? (

@@ -1,6 +1,13 @@
 import { PageSections } from "@/components/page-sections";
 import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent, getPolicies, getPublishedPageSections } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Studio Policies | Piano Studio of Rene Johnson",
+  description: "Review studio policies for attendance, tuition, etiquette, practicing, summer lessons, and lesson termination.",
+  path: "/policies"
+});
 
 export default async function PoliciesPage() {
   const [policies, copy, sections] = await Promise.all([getPolicies(), getPageContent("policies"), getPublishedPageSections("policies")]);

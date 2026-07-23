@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { ReceiptCalculator } from "@/components/receipt-calculator";
 import { getTuitionPricingConfig, getTuitionSettings } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 import { normalizeTuitionTerms } from "@/lib/tuition";
+
+export const metadata = pageMetadata({
+  title: "Festival Payments | Piano Studio of Rene Johnson",
+  description: "Calculate piano festival registration payments for students participating in NVMTA and studio events.",
+  path: "/tuition/festival-payments"
+});
 
 export default async function FestivalPaymentsPage() {
   const [terms, pricingConfig] = await Promise.all([getTuitionSettings().then(normalizeTuitionTerms), getTuitionPricingConfig()]);

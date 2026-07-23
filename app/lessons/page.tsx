@@ -3,6 +3,14 @@ import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { PageSections } from "@/components/page-sections";
 import { getPageContent, getPublishedPageSections } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Piano Lessons in Arlington, VA | Piano Studio of Rene Johnson",
+  description: "Private piano lessons for school-age students with theory, sight-reading, technique, recitals, festivals, and class lessons in Arlington, Virginia.",
+  path: "/lessons",
+  image: "/students.webp"
+});
 
 const privateLessonDetails = [
   "Read music from the very start",

@@ -5,6 +5,28 @@ import { RichTextContent } from "@/components/rich-text-content";
 import { displayBlogTags, postsShareBlogTag } from "@/lib/blog-topics";
 import { getPostBySlug, getPublishedPosts } from "@/lib/content";
 import { dateFormatter } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+  if (!post) {
+    return pageMetadata({
+      title: "Blog Post | Piano Studio of Rene Johnson",
+      description: "Studio notes and music-learning ideas from Rene Johnson.",
+      path: `/blog/${slug}`,
+      type: "article"
+    });
+  }
+
+  return pageMetadata({
+    title: `${post.title} | Medley Blog`,
+    description: post.excerpt,
+    path: `/blog/${post.slug}`,
+    image: post.imageUrl,
+    type: "article"
+  });
+}
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { ReceiptCalculator } from "@/components/receipt-calculator";
 import { getTuitionPricingConfig, getTuitionSettings } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 import { normalizeTuitionTerms } from "@/lib/tuition";
+
+export const metadata = pageMetadata({
+  title: "School-Age Piano Tuition | Piano Studio of Rene Johnson",
+  description: "Calculate tuition for K-12 piano students, including private lessons, class lessons, recitals, and required theory events.",
+  path: "/tuition/school-age-students"
+});
 
 const dueDates = [
   ["Fall", "August 15, 2026", "August 31-December 17, 2026"],

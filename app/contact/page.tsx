@@ -1,6 +1,13 @@
 import { LeadForm } from "@/components/lead-form";
 import { PageSections } from "@/components/page-sections";
 import { getPageContent, getPublishedPageSections } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Contact Rene Johnson | Piano Lessons in Arlington, VA",
+  description: "Contact the Piano Studio of Rene Johnson about private piano lessons, availability, tuition, and studio questions.",
+  path: "/contact"
+});
 
 export default async function ContactPage() {
   const copy = await getPageContent("contact");

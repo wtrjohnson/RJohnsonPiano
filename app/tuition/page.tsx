@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { PageSections } from "@/components/page-sections";
 import { getPageContent, getPublishedPageSections } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Tuition and Payment Calculators | Piano Studio of Rene Johnson",
+  description: "Choose tuition and payment calculators for school-age lessons, adult lessons, and festival registration payments.",
+  path: "/tuition"
+});
 
 const tuitionOptions = [
   ["School-Aged Student Tuition", "/tuition/school-age-students"],

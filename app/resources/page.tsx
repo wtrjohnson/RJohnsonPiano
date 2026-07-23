@@ -2,6 +2,13 @@ import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { RichTextContent } from "@/components/rich-text-content";
 import { getResources } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Theory Resources | Piano Studio of Rene Johnson",
+  description: "Useful theory links, student learning resources, and practice materials for current piano students.",
+  path: "/resources"
+});
 
 export default async function ResourcesPage() {
   const resources = (await getResources()).filter((resource) => resource.title !== "NVMTA Event Overview");

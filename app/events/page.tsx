@@ -3,6 +3,13 @@ import { PageSections } from "@/components/page-sections";
 import { PageShell } from "@/components/page-shell";
 import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent, getPublishedEvents, getPublishedPageSections } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Studio Calendar | Piano Studio of Rene Johnson",
+  description: "Review upcoming studio dates for lessons, tuition deadlines, recitals, festivals, class lessons, and closures.",
+  path: "/events"
+});
 
 export default async function EventsPage() {
   const [events, copy, sections] = await Promise.all([getPublishedEvents(), getPageContent("events"), getPublishedPageSections("events")]);

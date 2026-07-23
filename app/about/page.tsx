@@ -1,8 +1,16 @@
 import Image from "next/image";
+import { pageMetadata } from "@/lib/seo";
 import { PageSections } from "@/components/page-sections";
 import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent, getPublishedPageSections } from "@/lib/content";
 import { safeImageSrc } from "@/lib/safe-url";
+
+export const metadata = pageMetadata({
+  title: "About Rene Johnson | Piano Studio of Rene Johnson",
+  description: "Learn about Rene Johnson, a nationally certified piano teacher serving school-age and adult students in Arlington, Virginia.",
+  path: "/about",
+  image: "/rene-johnson.jpg"
+});
 
 export default async function AboutPage() {
   const copy = await getPageContent("about");

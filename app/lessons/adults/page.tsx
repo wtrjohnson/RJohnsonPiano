@@ -1,6 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Adult Piano Lessons in Arlington, VA | Piano Studio of Rene Johnson",
+  description: "Adult piano lessons for beginners, returning students, and advancing musicians in a supportive Arlington studio.",
+  path: "/lessons/adults",
+  image: "/Piano photo.jpg"
+});
 
 const adultLessonDetails = [
   "Read music with confidence",

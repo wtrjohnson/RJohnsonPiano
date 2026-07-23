@@ -1,6 +1,13 @@
 import { PageShell } from "@/components/page-shell";
 import { RichTextContent } from "@/components/rich-text-content";
 import { getTestimonials } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Testimonials | Piano Studio of Rene Johnson",
+  description: "Read kind words from studio families and students about piano lessons with Rene Johnson.",
+  path: "/testimonials"
+});
 
 export default async function TestimonialsPage() {
   const testimonials = await getTestimonials();

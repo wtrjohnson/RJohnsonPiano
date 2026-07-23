@@ -5,10 +5,15 @@ import { BluePicker } from "@/components/blue-picker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { env } from "@/lib/env";
+import { defaultDescription, localBusinessJsonLd, pageMetadata, siteName, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Piano Studio of Rene Johnson",
-  description: "Private piano lessons for school-age students and adults in Arlington, Virginia.",
+  ...pageMetadata({
+    title: siteName,
+    description: defaultDescription,
+    path: "/"
+  }),
+  metadataBase: new URL(siteUrl("/")),
   icons: {
     icon: "/RJLogo.png",
     shortcut: "/RJLogo.png",
@@ -30,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd()) }} />
         {showDesignTools ? <BluePicker /> : null}
         <Analytics />
       </body>

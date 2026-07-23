@@ -2,7 +2,14 @@ import Link from "next/link";
 import { ReceiptCalculator } from "@/components/receipt-calculator";
 import { getTuitionPricingConfig, getTuitionSettings } from "@/lib/content";
 import { normalizeTuitionTerms } from "@/lib/tuition";
+import { pageMetadata } from "@/lib/seo";
 import { studioInfo } from "@/lib/seed-data";
+
+export const metadata = pageMetadata({
+  title: "Adult Piano Tuition | Piano Studio of Rene Johnson",
+  description: "Calculate adult piano lesson tuition for students not participating in class lessons or recitals.",
+  path: "/tuition/adult-students"
+});
 
 export default async function AdultTuitionPage() {
   const [terms, pricingConfig] = await Promise.all([getTuitionSettings().then(normalizeTuitionTerms), getTuitionPricingConfig()]);

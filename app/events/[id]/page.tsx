@@ -5,6 +5,29 @@ import { getPublishedEventById } from "@/lib/content";
 import { studioEventLocation } from "@/lib/event-options";
 import { formatDateTime } from "@/lib/format";
 import { plainTextFromRichText } from "@/lib/rich-text";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const event = await getPublishedEventById(Number(id));
+  if (!event) {
+    return pageMetadata({
+      title: "Studio Event | Piano Studio of Rene Johnson",
+      description: "Studio calendar details for piano lessons, recitals, festivals, and events.",
+      path: `/events/${id}`
+    });
+  }
+
+  const description =
+    plainTextFromRichText(event.description) ||
+    `${event.category} event on the Piano Studio of Rene Johnson calendar.`;
+
+  return pageMetadata({
+    title: `${event.title} | Studio Calendar`,
+    description,
+    path: `/events/${id}`
+  });
+}
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

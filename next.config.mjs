@@ -9,7 +9,7 @@ const securityHeaders = [
       "object-src 'none'",
       "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: https://images.squarespace-cdn.com https://static1.squarespace.com https://www.googletagmanager.com https://www.google-analytics.com",
+      "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://images.squarespace-cdn.com https://static1.squarespace.com https://www.googletagmanager.com https://www.google-analytics.com",
       "connect-src 'self' https://www.google-analytics.com https://analytics.google.com",
       "font-src 'self' data:",
       "frame-src 'none'",

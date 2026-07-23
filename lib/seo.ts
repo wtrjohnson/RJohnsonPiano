@@ -4,7 +4,7 @@ import { studioInfo } from "@/lib/seed-data";
 
 export const siteName = "Piano Studio of Rene Johnson";
 export const defaultDescription = "Private piano lessons for school-age students and adults in Arlington, Virginia.";
-export const defaultOgImage = "/homepage-hero-piano.webp";
+export const defaultOgImage = "/RJP-linkpreview.webp";
 
 export function siteUrl(path = "/") {
   if (/^https?:\/\//i.test(path)) return path;

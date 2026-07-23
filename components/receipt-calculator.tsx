@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Printer } from "lucide-react";
 import { currency } from "@/lib/format";
 import { defaultTuitionPricingConfig, type FestivalPaymentOption, type SchoolTuitionPrice, type TuitionPricingConfig } from "@/lib/tuition-pricing";
@@ -71,9 +71,10 @@ function LessonReceiptCalculator({
   const [termIndex, setTermIndex] = useState(0);
   const [selectedSchoolTerm, setSelectedSchoolTerm] = useState(schoolTerms[0] ?? "Fall Term");
   const selectedTermRows = schoolPrices.filter((price) => price.termName === selectedSchoolTerm);
-  const lessonDays = uniqueValues(selectedTermRows.map((price) => price.lessonDay));
   const lessonLengths = uniqueValues(selectedTermRows.map((price) => price.lessonLength));
   const [lessonLength, setLessonLength] = useState(variant === "adult" ? adultOptions[0]?.lessonLength ?? "45" : lessonLengths[0] ?? "30");
+  const selectedLengthRows = selectedTermRows.filter((price) => price.lessonLength === lessonLength);
+  const lessonDays = uniqueValues(selectedLengthRows.map((price) => price.lessonDay));
   const [adultOptionIndex, setAdultOptionIndex] = useState(0);
   const adultOption = adultOptions[adultOptionIndex] ?? adultOptions[0];
   const [adultLessonCount, setAdultLessonCount] = useState(adultOption?.minLessons ?? 1);
@@ -82,6 +83,20 @@ function LessonReceiptCalculator({
   const [crashCourse, setCrashCourse] = useState("0");
   const [studentName, setStudentName] = useState("");
   const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    if (variant !== "school") return;
+    if (lessonLengths.length && !lessonLengths.includes(lessonLength)) {
+      setLessonLength(lessonLengths[0]);
+    }
+  }, [lessonLength, lessonLengths, variant]);
+
+  useEffect(() => {
+    if (variant !== "school") return;
+    if (lessonDays.length && !lessonDays.includes(lessonDay)) {
+      setLessonDay(lessonDays[0]);
+    }
+  }, [lessonDay, lessonDays, variant]);
 
   const legacyTerm = terms[termIndex] ?? terms[0];
   const term = variant === "school" ? schoolTermForReceipt(selectedSchoolTerm, schoolPrices) : legacyTerm;
@@ -342,7 +357,15 @@ function NumberField({ label, value, setValue, min = 0, max }: { label: string; 
 }
 
 function activeSchoolPrices(config: TuitionPricingConfig) {
-  return config.schoolPrices.filter((price) => price.isActive);
+  return config.schoolPrices
+    .filter((price) => price.isActive)
+    .map((price) => ({
+      ...price,
+      termName: price.termName.trim(),
+      dueDateLabel: price.dueDateLabel.trim(),
+      lessonDay: price.lessonDay.trim(),
+      lessonLength: price.lessonLength.trim()
+    }));
 }
 
 function activeFestivalOptions(config: TuitionPricingConfig) {
@@ -354,7 +377,10 @@ function activeAdultOptions(config: TuitionPricingConfig) {
 }
 
 function getSchoolTuition(rows: SchoolTuitionPrice[], termName: string, lessonLength: string, lessonDay: string) {
-  return rows.find((price) => price.termName === termName && price.lessonLength === lessonLength && price.lessonDay === lessonDay)?.price ?? null;
+  const normalizedTerm = termName.trim();
+  const normalizedLength = lessonLength.trim();
+  const normalizedDay = lessonDay.trim();
+  return rows.find((price) => price.termName === normalizedTerm && price.lessonLength === normalizedLength && price.lessonDay === normalizedDay)?.price ?? null;
 }
 
 function schoolTermForReceipt(termName: string, rows: SchoolTuitionPrice[]): TuitionTerm {

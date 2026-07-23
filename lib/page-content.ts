@@ -1,4 +1,4 @@
-export type PageContentFieldType = "text" | "textarea";
+export type PageContentFieldType = "text" | "textarea" | "list";
 
 export type PageContentField = {
   key: string;
@@ -130,12 +130,195 @@ export const pageContentDefinitions = [
           "I want my students to love music and find joy in creating and sharing music with others throughout their lives. I hope that it will be something that sparks their imagination as they create different sounds and tell stories through their music. I hope to instill that enjoyment with each student."
       },
       {
+        key: "aboutImageUrl",
+        label: "Portrait image",
+        type: "text",
+        maxLength: 240,
+        helper: "Image path or URL for the first About image.",
+        defaultValue: "/rene-johnson.jpg"
+      },
+      {
+        key: "aboutImageAlt",
+        label: "Portrait alt text",
+        type: "text",
+        maxLength: 120,
+        helper: "Short description of the first About image.",
+        defaultValue: "Rene Johnson"
+      },
+      {
         key: "backgroundEyebrow",
         label: "Background section label",
         type: "text",
         maxLength: 60,
         helper: "Short label for the professional background section.",
         defaultValue: "Professional Background"
+      },
+      {
+        key: "certificationTitle",
+        label: "Certification heading",
+        type: "text",
+        maxLength: 80,
+        helper: "Heading for the first background list.",
+        defaultValue: "Certification"
+      },
+      {
+        key: "certificationItems",
+        label: "Certification items",
+        type: "list",
+        maxLength: 420,
+        helper: "One bullet per line.",
+        defaultValue:
+          "Nationally Certified Teacher of Music, Permanent Professional, MTNA\nOrganist, Colleague Certified, American Guild of Organists"
+      },
+      {
+        key: "membershipsTitle",
+        label: "Memberships heading",
+        type: "text",
+        maxLength: 80,
+        helper: "Heading for the memberships list.",
+        defaultValue: "Professional Memberships"
+      },
+      {
+        key: "membershipsItems",
+        label: "Membership items",
+        type: "list",
+        maxLength: 520,
+        helper: "One bullet per line.",
+        defaultValue:
+          "Member of Northern Virginia Music Teachers Association (NVMTA)\nMember of Virginia Music Teachers Association (VMTA)\nMember of Music Teachers National Association (MTNA)\nMember of Virginia Federation of Music Clubs (VFMC)"
+      },
+      {
+        key: "communityTitle",
+        label: "Community heading",
+        type: "text",
+        maxLength: 100,
+        helper: "Heading for the education and community music list.",
+        defaultValue: "Education and Community Music"
+      },
+      {
+        key: "communityItems",
+        label: "Community items",
+        type: "list",
+        maxLength: 700,
+        helper: "One bullet per line.",
+        defaultValue:
+          "MusicLink Teacher for over 10 years\nAccompanist for instrumentalists and vocalists\nChurch choir accompanist from 1997-2018 and 2022-present\nChurch children's music leader 2019-2020\nChurch organist 2000-present, Service Player and Colleague Certification with AGO\nB.S. in Medical Technology from Brigham Young University"
+      },
+      {
+        key: "studioImageUrl",
+        label: "Studio image",
+        type: "text",
+        maxLength: 240,
+        helper: "Image path or URL for the first resume-section image.",
+        defaultValue: "/piano-2.webp"
+      },
+      {
+        key: "studioImageAlt",
+        label: "Studio image alt text",
+        type: "text",
+        maxLength: 140,
+        helper: "Short description of the studio image.",
+        defaultValue: "Piano studio with lesson materials"
+      },
+      {
+        key: "certificateImageUrl",
+        label: "Certificate image",
+        type: "text",
+        maxLength: 240,
+        helper: "Image path or URL for the certificate image.",
+        defaultValue: "/Certificate.webp"
+      },
+      {
+        key: "certificateImageAlt",
+        label: "Certificate image alt text",
+        type: "text",
+        maxLength: 140,
+        helper: "Short description of the certificate image.",
+        defaultValue: "Framed MTNA certification"
+      },
+      {
+        key: "resumeEyebrow",
+        label: "Resume section label",
+        type: "text",
+        maxLength: 70,
+        helper: "Small label above leadership, presentations, and publications.",
+        defaultValue: "Leadership and Writing"
+      },
+      {
+        key: "leadershipTitle",
+        label: "Leadership heading",
+        type: "text",
+        maxLength: 80,
+        helper: "Heading for the leadership list.",
+        defaultValue: "Leadership and Service"
+      },
+      {
+        key: "leadershipItems",
+        label: "Leadership items",
+        type: "list",
+        maxLength: 1700,
+        helper: "One bullet per line.",
+        defaultValue:
+          "2026-present VMTA State Certification Chair\n2025-present NVMTA Social Events Coordinator\n2018-2021 Webmaster for NVMTA; 2021-present regular contributor to the NVMTA blog\n2022-2025 VMTA Recording Secretary\n2013-2022 Led development of NVMTA's scheduling system (mtfest) from its inception, and served as a liaison for resolving technical issues, updating, and maintaining the site\n2019-2020 NVMTA Nomination Committee Chair\n2018 Liaison with Amadeus Orchestra to coordinate NVMTA Student Winners Performance of Concerto Competitions\n2017-2019 President of NVMTA; chaired committee to create the new nvmta.org website\n2016 Member-at-Large for NVMTA Executive Board\n2013 Honored by NVMTA as \"Most Valuable Member\" for work on mtfest\n2008-2017 Theory Mastery Co-Chair for NVMTA\nPrior to 2000 Achievement Awards Competition: Piano, Co-Chair"
+      },
+      {
+        key: "presentationsTitle",
+        label: "Presentations heading",
+        type: "text",
+        maxLength: 80,
+        helper: "Heading for the presentations list.",
+        defaultValue: "Presentations"
+      },
+      {
+        key: "presentationsItems",
+        label: "Presentation items",
+        type: "list",
+        maxLength: 780,
+        helper: "One bullet per line.",
+        defaultValue:
+          "\"Engage, Inspire, Connect: Building a Vibrant Local Music Teachers' Association,\" MTNA National Conference 2026 Chicago\nCreating Camaraderie with Adult Students, to be presented at the National MTNA Conference 2025\n\"Policies That Shape Success!\" VMTA State Conference 2025 at George Mason University\nRediscovered Intermediate Level Music by Albert Rozin (1907-1987), presented at VMTA State Conference 2024\nNVMTA General Meeting Presentation 2020: Teaching Music Theory in Fun Ways with Virtual Lessons"
+      },
+      {
+        key: "publicationsTitle",
+        label: "Publications heading",
+        type: "text",
+        maxLength: 90,
+        helper: "Heading for publications and projects.",
+        defaultValue: "Publications and Projects"
+      },
+      {
+        key: "publicationsBody",
+        label: "Publications body",
+        type: "textarea",
+        maxLength: 1200,
+        helper: "Use the editor toolbar to add links where needed.",
+        defaultValue:
+          "2005 \"My Road to Certification\" in American Music Teacher magazine. Rene shared her experience certifying with a non-traditional approach and encouraged other teachers to seek certification with MTNA.\n\nOctober 2022 in The American Organist Magazine, \"Potomac Organ Institute Models a Scholarship Program to Recruit Pianists.\"\n\nSpring 2024 Canadian Music Teacher's Magazine, \"Tapping into Curiosity, How Titles Can Ignite Learning,\" focused on the repertoire of Albert Rozin (1907-1987).\n\n<a href=\"https://vmta-music.org/newsletter/\">Fall 2024, Virginia Music Teachers Association Newsletter, Pedagogy Corner, \"Albert Rozin,\" p. 18-19.</a>\n\n<a href=\"https://www.albertrozin.com/contributors\">Member of production team for the albertrozin.com website, 2022-2024.</a>"
+      },
+      {
+        key: "beyondEyebrow",
+        label: "Beyond section label",
+        type: "text",
+        maxLength: 70,
+        helper: "Small label above the final About section.",
+        defaultValue: "Beyond the Studio"
+      },
+      {
+        key: "beyondTitle",
+        label: "Beyond heading",
+        type: "text",
+        maxLength: 130,
+        helper: "Heading for the final About section.",
+        defaultValue: "Music, curiosity, and a full life outside the lesson room."
+      },
+      {
+        key: "beyondBody",
+        label: "Beyond body",
+        type: "textarea",
+        maxLength: 480,
+        helper: "Final paragraph on the About page.",
+        defaultValue:
+          "In addition to music, Rene's personal interests include backpacking, including DIY backpacking sewing projects, hiking, biking, travel, Spanish conversation, playing the organ, science fairs, and reading."
       }
     ]
   },

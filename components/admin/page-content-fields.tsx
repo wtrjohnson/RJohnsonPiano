@@ -42,6 +42,15 @@ function CountedField({ field, defaultValue }: { field: PageContentField; defaul
           minHeight="min-h-[220px]"
           onChange={setValue}
         />
+      ) : field.type === "list" ? (
+        <textarea
+          name={field.key}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          maxLength={field.maxLength}
+          rows={8}
+          className={`${inputClass} leading-7`}
+        />
       ) : (
         <input name={field.key} value={value} onChange={(event) => setValue(event.target.value)} maxLength={field.maxLength} className={inputClass} />
       )}

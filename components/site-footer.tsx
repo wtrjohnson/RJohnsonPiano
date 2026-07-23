@@ -77,9 +77,6 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-sm font-semibold text-white/78 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} {studioInfo.studioName}</p>
           <div className="flex flex-wrap gap-4">
-            <Link className="transition hover:text-white hover:underline" href="/admin">
-              Teacher Admin
-            </Link>
             <Link className="transition hover:text-white hover:underline" href="/contact">
               Contact Rene
             </Link>

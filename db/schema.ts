@@ -22,6 +22,7 @@ export const blogPosts = pgTable("blog_posts", {
   slug: varchar("slug", { length: 220 }).notNull().unique(),
   excerpt: text("excerpt").notNull(),
   body: text("body").notNull(),
+  tags: text("tags").notNull().default(""),
   imageUrl: text("image_url"),
   status: postStatusEnum("status").default("draft").notNull(),
   publishedAt: timestamp("published_at", { withTimezone: true }),

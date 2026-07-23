@@ -29,6 +29,7 @@ export const blogPostSchema = z.object({
   slug: z.string().min(3).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   excerpt: z.string().min(10, "Excerpt must be at least 10 characters."),
   body: z.string().min(20),
+  tags: z.string().max(500).optional(),
   imageUrl: z.string().optional().refine(isSafeImageSrc, "Use a valid http(s) or site image URL."),
   status: z.enum(["draft", "published"]),
   publishedAt: z.string().optional()

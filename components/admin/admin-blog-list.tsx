@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Pencil } from "lucide-react";
-import { blogTopics, plainBlogText, type BlogTopic } from "@/lib/blog-topics";
+import { blogTagOptions, displayBlogTags, plainBlogText } from "@/lib/blog-topics";
 import { dateFormatter } from "@/lib/format";
 
 export type AdminBlogListPost = {
@@ -13,9 +13,9 @@ export type AdminBlogListPost = {
   slug: string;
   excerpt: string;
   body: string;
+  tags: string;
   status: "draft" | "published";
   publishedAt: string | null;
-  topic: BlogTopic;
 };
 
 const sortOptions = [
@@ -30,15 +30,16 @@ type SortValue = (typeof sortOptions)[number]["value"];
 export function AdminBlogList({ posts }: { posts: AdminBlogListPost[] }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortValue>("newest");
-  const [topic, setTopic] = useState<BlogTopic | "All">("All");
+  const [topic, setTopic] = useState<string>("All");
+  const tagOptions = useMemo(() => blogTagOptions(posts), [posts]);
 
   const filteredPosts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return posts
-      .filter((post) => topic === "All" || post.topic === topic)
+      .filter((post) => topic === "All" || displayBlogTags(post).includes(topic))
       .filter((post) => {
         if (!normalizedQuery) return true;
-        const searchable = `${post.title} ${post.excerpt} ${plainBlogText(post.body)} ${post.status}`.toLowerCase();
+        const searchable = `${post.title} ${post.excerpt} ${plainBlogText(post.body)} ${displayBlogTags(post).join(" ")} ${post.status}`.toLowerCase();
         return searchable.includes(normalizedQuery);
       })
       .sort((a, b) => {
@@ -101,7 +102,7 @@ export function AdminBlogList({ posts }: { posts: AdminBlogListPost[] }) {
           </div>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            {(["All", ...blogTopics] as Array<BlogTopic | "All">).map((option) => (
+            {["All", ...tagOptions].map((option) => (
               <button
                 key={option}
                 type="button"
@@ -136,7 +137,9 @@ export function AdminBlogList({ posts }: { posts: AdminBlogListPost[] }) {
                     <p className="text-sm font-black text-studioBlue">
                       {post.publishedAt ? dateFormatter.format(new Date(post.publishedAt)) : "Draft"}
                     </p>
-                    <p className="text-xs font-black uppercase tracking-[0.12em] text-black/48">{post.topic}</p>
+                    {displayBlogTags(post).map((tag) => (
+                      <p key={tag} className="text-xs font-black uppercase tracking-[0.12em] text-black/48">{tag}</p>
+                    ))}
                     <p className="text-xs font-black uppercase tracking-[0.12em] text-black/48">{post.status}</p>
                   </div>
                   <h2 className="mt-2 text-2xl font-black leading-tight">{post.title}</h2>

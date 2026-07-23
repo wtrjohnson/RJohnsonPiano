@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RichTextContent } from "@/components/rich-text-content";
-import { inferBlogTopic } from "@/lib/blog-topics";
+import { displayBlogTags, postsShareBlogTag } from "@/lib/blog-topics";
 import { getPostBySlug, getPublishedPosts } from "@/lib/content";
 import { dateFormatter } from "@/lib/format";
 
@@ -10,9 +10,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const [post, posts] = await Promise.all([getPostBySlug(slug), getPublishedPosts()]);
   if (!post) notFound();
-  const topic = inferBlogTopic(post);
+  const tags = displayBlogTags(post);
   const relatedPosts = posts
-    .filter((candidate) => candidate.slug !== post.slug && inferBlogTopic(candidate) === topic)
+    .filter((candidate) => candidate.slug !== post.slug && postsShareBlogTag(post, candidate))
     .slice(0, 3);
 
   return (
@@ -26,6 +26,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {post.publishedAt ? dateFormatter.format(new Date(post.publishedAt)) : "Medley Blog"}
           </p>
           <h1 className="mt-3 text-4xl font-black leading-[1.08] tracking-[0.01em] text-black sm:text-5xl">{post.title}</h1>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <span key={tag} className="border-2 border-studioBlue px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-studioBlue">
+                {tag}
+              </span>
+            ))}
+          </div>
           {post.excerpt ? <p className="mt-5 text-xl font-medium leading-8 text-black/72">{post.excerpt}</p> : null}
         </header>
         {post.imageUrl ? (
@@ -36,7 +43,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <RichTextContent html={post.body} className="mt-10 text-lg font-medium leading-8 text-black/76" />
         {relatedPosts.length ? (
           <section className="mt-14 border-t-2 border-black pt-8">
-            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Related {topic}</p>
+            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Related posts</p>
             <div className="mt-5 divide-y-2 divide-black/12">
               {relatedPosts.map((relatedPost) => (
                 <Link key={relatedPost.slug} href={`/blog/${relatedPost.slug}`} className="block py-5 transition hover:translate-x-1">

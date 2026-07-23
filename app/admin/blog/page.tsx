@@ -7,7 +7,6 @@ import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { SaveButton, TextInput } from "@/components/admin/admin-form";
 import { UndoableDeleteButton } from "@/components/admin/undoable-delete-button";
 import { getNumericParam, itemId } from "@/components/admin/visual-editor";
-import { inferBlogTopic } from "@/lib/blog-topics";
 import { requireAdmin } from "@/lib/auth";
 import { getAllPosts } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
@@ -37,9 +36,9 @@ export default async function AdminBlogPage({ searchParams }: { searchParams?: P
         slug: post.slug,
         excerpt: post.excerpt,
         body: post.body,
+        tags: post.tags ?? "",
         status: post.status,
-        publishedAt: post.publishedAt ? new Date(post.publishedAt).toISOString() : null,
-        topic: inferBlogTopic(post)
+        publishedAt: post.publishedAt ? new Date(post.publishedAt).toISOString() : null
       }))}
     />
   );
@@ -120,6 +119,8 @@ function BlogEditor({ post, canSave }: { post?: any; canSave: boolean }) {
               <option value="published">Published</option>
             </select>
           </label>
+
+          <TextInput name="tags" label="Tags" defaultValue={post?.tags ?? ""} required={false} />
 
           <RichTextEditor name="body" label="Body" defaultValue={post?.body} allowImageUpload />
 

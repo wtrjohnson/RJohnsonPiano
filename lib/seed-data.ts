@@ -11,7 +11,10 @@ export const studioInfo = {
   zelle: "r@renej.us or 703-362-4699"
 };
 
-export const seedBlogPosts = importedBlogPosts;
+export const seedBlogPosts = importedBlogPosts.map((post) => ({
+  ...post,
+  tags: ""
+}));
 
 const theoryPrepDescription =
   "Activities for these class lessons will be planned to help students prepare for the State Theory tests in February. Classes are based on theory test level so students should plan to come at their assigned time.\n\n12:30-1:00 p.m. Preparatory Level: Hana, Mati\n\n1:00-1:45 p.m. Level 1A and 1B: Cecilia, Paul\n\nLevel 2A and 2B:\n\n2:00-2:45 p.m. Group 1: Anagrace, Charlotte B, Liesel, Charlotte H\n\n2:45-3:30 p.m. Group 2: Kiyan, James, Everett, Jeffrey, Simon\n\nLevel 3A and 3B: 3:45-4:30 p.m. Jasper, Brooks, Michael, Cole\n\nLevel 4:\n\n4:30-5:15 p.m. Group 1: Anabella, Avie, Max, Seth\n\n5:15-6:00 p.m. Group 2: Amara, Bailey, Ishaan, Kyla\n\nLevel 5/6, 6:15-7:00 p.m. Leo, Sloan, Sammy";

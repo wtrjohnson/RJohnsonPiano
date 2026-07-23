@@ -42,6 +42,7 @@ export async function saveBlogPost(formData: FormData) {
     imageUrl: safeImageSrc(parsed.imageUrl) || null,
     excerpt: sanitizeHtml(parsed.excerpt),
     body: sanitizeHtml(parsed.body),
+    tags: normalizeTags(parsed.tags),
     publishedAt: parsed.publishedAt ? new Date(parsed.publishedAt) : null,
     updatedAt: new Date()
   };
@@ -52,6 +53,17 @@ export async function saveBlogPost(formData: FormData) {
   revalidatePath("/blog");
   revalidatePath("/admin/blog");
   redirect("/admin/blog");
+}
+
+function normalizeTags(value?: string | null) {
+  return Array.from(
+    new Set(
+      (value ?? "")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+    )
+  ).join(", ");
 }
 
 export async function deleteBlogPost(formData: FormData) {

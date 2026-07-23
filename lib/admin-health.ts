@@ -278,23 +278,24 @@ function getSiteUrlHealth(): HealthItem {
 
 function getNotificationEmailHealth(): HealthItem {
   const hasNotificationEmail = Boolean(env.notificationEmail);
+  const hasContactRecipients = env.contactFormRecipients.length > 0;
   const hasTeacherEmail = Boolean(env.teacherEmail);
   const adminEmailCount = env.adminEmails.length;
 
-  if (!hasNotificationEmail || !hasTeacherEmail) {
+  if (!hasNotificationEmail || !hasContactRecipients || !hasTeacherEmail) {
     return {
       label: "Admin email routing",
       status: "error",
       summary: "Missing email setting",
-      detail: "Set TEACHER_EMAIL, ADMIN_EMAILS, and NOTIFICATION_EMAIL."
+      detail: "Set TEACHER_EMAIL, ADMIN_EMAILS, NOTIFICATION_EMAIL, and CONTACT_FORM_RECIPIENTS."
     };
   }
 
   return {
     label: "Admin email routing",
     status: "ok",
-    summary: env.notificationEmail,
-    detail: `${adminEmailCount} approved admin ${adminEmailCount === 1 ? "email" : "emails"} configured. Notification email is ${env.notificationEmail}.`
+    summary: env.contactFormRecipients.join(", "),
+    detail: `${adminEmailCount} approved admin ${adminEmailCount === 1 ? "email" : "emails"} configured. Contact forms forward to ${env.contactFormRecipients.join(", ")}.`
   };
 }
 

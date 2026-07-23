@@ -9,6 +9,17 @@ function parseEmailList(value: string | undefined, fallbackEmail: string) {
   return Array.from(new Set([...(emails ?? []), fallbackEmail.toLowerCase()]));
 }
 
+function parseOptionalEmailList(value: string | undefined) {
+  return Array.from(
+    new Set(
+      (value ?? "")
+        .split(/[,\n;]/)
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  );
+}
+
 function parsePrivateKey(value: string | undefined) {
   if (!value) {
     return undefined;
@@ -28,6 +39,9 @@ export const env = {
   teacherEmail,
   adminEmails: parseEmailList(process.env.ADMIN_EMAILS, teacherEmail),
   notificationEmail: process.env.NOTIFICATION_EMAIL ?? "r@renej.us",
+  contactFormRecipients: parseOptionalEmailList(process.env.CONTACT_FORM_RECIPIENTS).length
+    ? parseOptionalEmailList(process.env.CONTACT_FORM_RECIPIENTS)
+    : [process.env.NOTIFICATION_EMAIL ?? "r@renej.us"],
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
   gaPropertyId: process.env.GA_PROPERTY_ID,

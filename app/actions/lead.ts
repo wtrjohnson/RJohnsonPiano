@@ -67,7 +67,7 @@ export async function submitLead(_: LeadState, formData: FormData): Promise<Lead
   }
 
   await sendEmail({
-    to: env.notificationEmail,
+    to: env.contactFormRecipients,
     subject: `New contact form message: ${subject}`,
     html: `
       <h1>New contact form message</h1>

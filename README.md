@@ -27,7 +27,8 @@ Required environment variables:
 - `RESEND_API_KEY`: Resend API key for lead notifications and magic links.
 - `AUTH_SECRET`: long random string used to hash auth tokens.
 - `TEACHER_EMAIL`: approved admin email, default `r@renej.us`.
-- `NOTIFICATION_EMAIL`: inquiry notification recipient, default `r@renej.us`.
+- `NOTIFICATION_EMAIL`: general notification recipient, default `r@renej.us`.
+- `CONTACT_FORM_RECIPIENTS`: comma-separated contact form recipients, such as `you@example.com,client@example.com`. Falls back to `NOTIFICATION_EMAIL`.
 - `NEXT_PUBLIC_SITE_URL`: canonical app URL for magic links.
 - `NEXT_PUBLIC_GA_MEASUREMENT_ID`: optional Google Analytics measurement ID from the current site.
 - `GA_PROPERTY_ID`: optional GA4 property ID used for admin analytics reports.

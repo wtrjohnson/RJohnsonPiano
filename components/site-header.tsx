@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const nav = [
@@ -33,6 +33,7 @@ export function SiteHeader() {
   const [lessonsOpen, setLessonsOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<"main" | "lessons" | "resources">("main");
 
   useEffect(() => {
     if (!isHome) {
@@ -55,6 +56,7 @@ export function SiteHeader() {
     setLessonsOpen(false);
     setResourcesOpen(false);
     setMobileNavOpen(false);
+    setMobilePanel("main");
   }, [pathname]);
 
   if (pathname === "/hero-lab" || pathname === "/maintenance" || pathname.startsWith("/admin")) {
@@ -106,7 +108,12 @@ export function SiteHeader() {
             aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={mobileNavOpen}
             aria-controls="mobile-navigation"
-            onClick={() => setMobileNavOpen((isOpen) => !isOpen)}
+            onClick={() => {
+              setMobileNavOpen((isOpen) => {
+                if (isOpen) setMobilePanel("main");
+                return !isOpen;
+              });
+            }}
           >
             {mobileNavOpen ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
           </button>
@@ -214,38 +221,58 @@ export function SiteHeader() {
           }`}
           aria-label="Mobile navigation"
         >
-          <div className="grid gap-5">
+          {mobilePanel === "main" ? (
+            <div className="grid divide-y-2 divide-black/10">
+              <MobilePanelButton label="Lessons" onClick={() => setMobilePanel("lessons")} />
+              <MobileNavLink label="About" href="/about" />
+              <MobileNavLink label="Calendar" href="/events" />
+              <MobilePanelButton label="Resources" onClick={() => setMobilePanel("resources")} />
+              <MobileNavLink label="Contact" href="/contact" />
+            </div>
+          ) : (
             <div>
-              <p className="mb-2 text-xs font-black uppercase tracking-[0.12em] text-studioBlue">Lessons</p>
-              <div className="grid gap-1">
-                {lessonLinks.map(([label, href]) => (
-                  <Link key={href} href={href} className="border-2 border-black px-4 py-3 text-base font-black text-black">
-                    {label}
-                  </Link>
+              <button
+                type="button"
+                onClick={() => setMobilePanel("main")}
+                className="mb-2 inline-flex items-center gap-2 py-2 text-sm font-black uppercase tracking-[0.12em] text-studioBlue"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                Menu
+              </button>
+              <p className="border-b-2 border-black/10 pb-3 text-2xl font-black text-black">
+                {mobilePanel === "lessons" ? "Lessons" : "Resources"}
+              </p>
+              <div className="grid divide-y-2 divide-black/10">
+                {(mobilePanel === "lessons" ? lessonLinks : resourceLinks).map(([label, href]) => (
+                  <MobileNavLink key={href} label={label} href={href} />
                 ))}
               </div>
             </div>
-            <div className="grid gap-1">
-              {nav.map(([label, href]) => (
-                <Link key={href} href={href} className="border-2 border-black px-4 py-3 text-base font-black text-black">
-                  {label}
-                </Link>
-              ))}
-            </div>
-            <div>
-              <p className="mb-2 text-xs font-black uppercase tracking-[0.12em] text-studioBlue">Resources</p>
-              <div className="grid gap-1">
-                {resourceLinks.map(([label, href]) => (
-                  <Link key={href} href={href} className="border-2 border-black px-4 py-3 text-base font-black text-black">
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
+          )}
         </nav>
       </header>
       {isHome ? null : <div className="h-[94px]" aria-hidden="true" />}
     </>
+  );
+}
+
+function MobileNavLink({ label, href }: { label: string; href: string }) {
+  return (
+    <Link href={href} className="block py-4 text-lg font-black text-black transition hover:text-studioBlue">
+      {label}
+    </Link>
+  );
+}
+
+function MobilePanelButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center justify-between py-4 text-left text-lg font-black text-black transition hover:text-studioBlue"
+    >
+      {label}
+      <ChevronRight size={22} aria-hidden="true" />
+    </button>
   );
 }

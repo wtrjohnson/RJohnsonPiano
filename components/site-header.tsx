@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const nav = [
@@ -31,6 +32,7 @@ export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [lessonsOpen, setLessonsOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     if (!isHome) {
@@ -48,6 +50,12 @@ export function SiteHeader() {
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [isHome]);
+
+  useEffect(() => {
+    setLessonsOpen(false);
+    setResourcesOpen(false);
+    setMobileNavOpen(false);
+  }, [pathname]);
 
   if (pathname === "/hero-lab" || pathname === "/maintenance" || pathname.startsWith("/admin")) {
     return null;
@@ -92,8 +100,19 @@ export function SiteHeader() {
             </span>
           </Link>
 
+          <button
+            type="button"
+            className="absolute right-4 top-6 inline-flex h-12 w-12 items-center justify-center border-2 border-black bg-white text-black transition hover:bg-studioBlue hover:text-white md:hidden"
+            aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileNavOpen((isOpen) => !isOpen)}
+          >
+            {mobileNavOpen ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
+          </button>
+
           <nav
-            className="absolute right-6 top-7 flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-visible text-[17px] font-medium sm:right-10 sm:text-[19px]"
+            className="absolute right-6 top-7 hidden max-w-[calc(100vw-2rem)] items-center gap-1 overflow-visible text-[17px] font-medium sm:right-10 sm:text-[19px] md:flex"
             aria-label="Main navigation"
           >
             <div
@@ -188,6 +207,43 @@ export function SiteHeader() {
             ))}
           </nav>
         </div>
+        <nav
+          id="mobile-navigation"
+          className={`border-y-2 border-black bg-white px-4 py-4 shadow-[0_14px_30px_rgba(0,0,0,0.12)] md:hidden ${
+            mobileNavOpen ? "block" : "hidden"
+          }`}
+          aria-label="Mobile navigation"
+        >
+          <div className="grid gap-5">
+            <div>
+              <p className="mb-2 text-xs font-black uppercase tracking-[0.12em] text-studioBlue">Lessons</p>
+              <div className="grid gap-1">
+                {lessonLinks.map(([label, href]) => (
+                  <Link key={href} href={href} className="border-2 border-black px-4 py-3 text-base font-black text-black">
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="grid gap-1">
+              {nav.map(([label, href]) => (
+                <Link key={href} href={href} className="border-2 border-black px-4 py-3 text-base font-black text-black">
+                  {label}
+                </Link>
+              ))}
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-black uppercase tracking-[0.12em] text-studioBlue">Resources</p>
+              <div className="grid gap-1">
+                {resourceLinks.map(([label, href]) => (
+                  <Link key={href} href={href} className="border-2 border-black px-4 py-3 text-base font-black text-black">
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </nav>
       </header>
       {isHome ? null : <div className="h-[94px]" aria-hidden="true" />}
     </>

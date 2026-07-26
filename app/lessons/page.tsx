@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { PageSections } from "@/components/page-sections";
+import { RichTextContent } from "@/components/rich-text-content";
 import { getPageContent, getPublishedPageSections } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
@@ -12,38 +13,18 @@ export const metadata = pageMetadata({
   image: "/students.webp"
 });
 
-const privateLessonDetails = [
-  "Read music from the very start",
-  "Build rhythm skills",
-  "Review technique and theory through weekly assignments",
-  "Practice sight-reading at every lesson",
-  "Improvise using sight-reading, technique, and theory skills",
-  "Learn music from all eras",
-  "Explore collaboration and composition",
-  "Prepare for upcoming performances and festivals"
-];
-
-const festivals = [
-  ["Fall Festival (optional)", "emphasizes Contemporary music. I usually register the top 10 best prepared students for this event."],
-  ["Theory Mastery Day", "has graded tests up to level 12. These are provided from VMTA and required for all of my students except for primer level."],
-  ["Bach/Baroque Festival/Competition", "is for music by Bach or other composers who lived from 1600-1750. This is an option usually after at least three years of piano study and by invitation."],
-  ["Composition Contests", "One of the NVMTA Composition contest winners is chosen each year to have their piece orchestrated by the McLean Symphony. There are also some $$ prizes. I also encourage students to participate in the PTA Reflections Contest."],
-  ["Sonata Festival", "is sponsored by NVMTA and is held in the Spring. I usually register the top 10 best prepared students for this event. (optional)"]
-];
-
-const recitals = [
-  ["Fall", "Late October or early November for all private lesson students, usually with one contemporary and one historical memorized piece."],
-  ["Winter", "For students participating in Bach/Baroque Festival/Competition or preparing music by Bach or another Baroque composer."],
-  ["Spring", "Late spring recital for all private lesson students with varied repertoire."]
-];
-
 export default async function LessonsPage() {
   const copy = await getPageContent("lessons");
   const sections = await getPublishedPageSections("lessons");
+  const privateLessonDetails = listItems(copy.privateItems);
+  const recitals = pairedListItems(copy.recitalItems);
+  const festivals = pairedListItems(copy.festivalItems);
 
   return (
     <>
-      <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle} />
+      <PageShell eyebrow={copy.pageEyebrow} title={copy.pageTitle}>
+        <RichTextContent html={copy.pageIntro} />
+      </PageShell>
 
       <section className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
@@ -58,15 +39,7 @@ export default async function LessonsPage() {
             />
           </div>
           <div className="grid content-center gap-6">
-            <LessonPath
-              title="School-Age Lessons"
-              cta="Ask about lessons"
-              href="/contact"
-            >
-              Weekly private lessons for school-age students, with 30-minute lessons for ages 8 and under, plus 45- and
-              60-minute options. Students also participate in class lessons, recitals, and NVMTA events throughout the
-              year, including 3-5 class lessons and 2-3 recitals.
-            </LessonPath>
+            <LessonPath title={copy.heroCardTitle} cta={copy.heroCardCta} href="/contact" body={copy.heroCardBody} />
           </div>
         </div>
       </section>
@@ -74,14 +47,11 @@ export default async function LessonsPage() {
       <section id="school-age-students" className="scroll-mt-[110px] border-y-2 border-black bg-studioBlue py-14 text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-black uppercase tracking-[0.12em]">School-Age Study</p>
+            <p className="text-sm font-black uppercase tracking-[0.12em]">{copy.studyEyebrow}</p>
             <h2 className="mt-3 text-3xl font-black leading-[1.08] sm:text-4xl">
-              Weekly lessons are supported by group learning, festivals, and recitals.
+              {copy.studyTitle}
             </h2>
-            <p className="mt-5 text-lg font-medium leading-8 text-white/88">
-              School-age students meet weekly with Rene for instruction on all aspects of music. They are grouped by age
-              and ability for class lessons 3-5 times each year and perform in two to three recitals annually.
-            </p>
+            <RichTextContent html={copy.studyBody} className="mt-5 text-lg font-medium leading-8 text-white/88" />
           </div>
         </div>
       </section>
@@ -89,12 +59,9 @@ export default async function LessonsPage() {
       <section className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
           <div>
-            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Private Lessons</p>
-            <h2 className="mt-3 text-3xl font-black leading-[1.08]">What students work on each week</h2>
-            <p className="mt-5 font-medium leading-8 text-black/72">
-              Piano lessons cover all aspects of learning to play the piano. Students develop a practical foundation
-              while learning music that helps them grow technically, creatively, and expressively.
-            </p>
+            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">{copy.privateEyebrow}</p>
+            <h2 className="mt-3 text-3xl font-black leading-[1.08]">{copy.privateTitle}</h2>
+            <RichTextContent html={copy.privateBody} className="mt-5 font-medium leading-8 text-black/72" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {privateLessonDetails.map((item) => (
@@ -109,22 +76,11 @@ export default async function LessonsPage() {
       <section className="border-t-2 border-black bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
           <div className="grid gap-10">
-            <InfoSection title="Class Lessons">
-              <p>
-                Class lessons give students a chance to make friends, share music, play games, practice performing for a
-                friendly audience, learn music history, prepare for theory exams, listen to professional recordings, and
-                build skills that support their private study.
-              </p>
-              <p>
-                Classes are formed with age and ability in mind and meet on Saturday afternoons 3-5 times during
-                the school year.
-              </p>
+            <InfoSection title={copy.classLessonsTitle}>
+              <RichTextContent html={copy.classLessonsBody} />
             </InfoSection>
-            <InfoSection title="Recitals">
-              <p>
-                Students in Rene’s studio participate in two to three recitals each year. All students are expected to
-                participate.
-              </p>
+            <InfoSection title={copy.recitalsTitle}>
+              <RichTextContent html={copy.recitalsBody} />
               <div className="mt-5 grid gap-3">
                 {recitals.map(([term, text]) => (
                   <div key={term} className="grid gap-1 border-l-4 border-studioBlue pl-4">
@@ -151,8 +107,8 @@ export default async function LessonsPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-3xl">
-              <p className="text-sm font-black uppercase tracking-[0.12em]">Festivals</p>
-              <h2 className="mt-3 text-3xl font-black leading-[1.08]">NVMTA events help students prepare, perform, and grow.</h2>
+              <p className="text-sm font-black uppercase tracking-[0.12em]">{copy.festivalsEyebrow}</p>
+              <h2 className="mt-3 text-3xl font-black leading-[1.08]">{copy.festivalsTitle}</h2>
             </div>
           </div>
           <div className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-2">
@@ -176,17 +132,17 @@ function LessonPath({
   title,
   cta,
   href,
-  children
+  body
 }: {
   title: string;
   cta: string;
   href: string;
-  children: React.ReactNode;
+  body: string;
 }) {
   return (
     <article className="rounded-t-[56px] border-2 border-studioBlue bg-white p-6">
       <h2 className="text-2xl font-black">{title}</h2>
-      <p className="mt-4 font-medium leading-7 text-black/72">{children}</p>
+      <RichTextContent html={body} className="mt-4 font-medium leading-7 text-black/72" />
       <Link href={href} className="studio-button mt-5 rounded-t-[32px] px-4 py-3">
         {cta}
       </Link>
@@ -201,4 +157,18 @@ function InfoSection({ title, children }: { title: string; children: React.React
       <div className="mt-5 space-y-4 text-base font-medium leading-8 text-black/72">{children}</div>
     </section>
   );
+}
+
+function listItems(value?: string) {
+  return (value ?? "")
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function pairedListItems(value?: string) {
+  return listItems(value).map((item) => {
+    const [title, ...bodyParts] = item.split("|");
+    return [title.trim(), bodyParts.join("|").trim()] as const;
+  });
 }

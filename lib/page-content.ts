@@ -324,7 +324,7 @@ export const pageContentDefinitions = [
   },
   {
     key: "lessons",
-    label: "Lessons",
+    label: "School-Age Lessons",
     path: "/lessons",
     fields: [
       {
@@ -351,6 +351,247 @@ export const pageContentDefinitions = [
         helper: "One or two sentences. This appears below the page title.",
         defaultValue:
           "Students work with Rene on the full craft of musicianship: reading, rhythm, technique, theory, sight-reading, improvisation, collaboration, composition, and expressive repertoire."
+      },
+      {
+        key: "heroCardTitle",
+        label: "Intro card heading",
+        type: "text",
+        maxLength: 90,
+        helper: "Heading beside the school-age lessons image.",
+        defaultValue: "School-Age Lessons"
+      },
+      {
+        key: "heroCardBody",
+        label: "Intro card body",
+        type: "textarea",
+        maxLength: 520,
+        helper: "Short description beside the school-age lessons image.",
+        defaultValue:
+          "Weekly private lessons for school-age students, with 30-minute lessons for ages 8 and under, plus 45- and 60-minute options. Students also participate in class lessons, recitals, and NVMTA events throughout the year, including 3-5 class lessons and 2-3 recitals."
+      },
+      {
+        key: "heroCardCta",
+        label: "Intro card button",
+        type: "text",
+        maxLength: 45,
+        helper: "Button text for the school-age intro card.",
+        defaultValue: "Ask about lessons"
+      },
+      {
+        key: "studyEyebrow",
+        label: "Study section label",
+        type: "text",
+        maxLength: 60,
+        helper: "Small label in the blue school-age study section.",
+        defaultValue: "School-Age Study"
+      },
+      {
+        key: "studyTitle",
+        label: "Study section heading",
+        type: "text",
+        maxLength: 140,
+        helper: "Main heading in the blue school-age study section.",
+        defaultValue: "Weekly lessons are supported by group learning, festivals, and recitals."
+      },
+      {
+        key: "studyBody",
+        label: "Study section body",
+        type: "textarea",
+        maxLength: 460,
+        helper: "Paragraph in the blue school-age study section.",
+        defaultValue:
+          "School-age students meet weekly with Rene for instruction on all aspects of music. They are grouped by age and ability for class lessons 3-5 times each year and perform in two to three recitals annually."
+      },
+      {
+        key: "privateEyebrow",
+        label: "Private lessons label",
+        type: "text",
+        maxLength: 60,
+        helper: "Small label above the weekly work section.",
+        defaultValue: "Private Lessons"
+      },
+      {
+        key: "privateTitle",
+        label: "Private lessons heading",
+        type: "text",
+        maxLength: 110,
+        helper: "Heading above the weekly work section.",
+        defaultValue: "What students work on each week"
+      },
+      {
+        key: "privateBody",
+        label: "Private lessons body",
+        type: "textarea",
+        maxLength: 420,
+        helper: "Paragraph above the weekly work list.",
+        defaultValue:
+          "Piano lessons cover all aspects of learning to play the piano. Students develop a practical foundation while learning music that helps them grow technically, creatively, and expressively."
+      },
+      {
+        key: "privateItems",
+        label: "Private lesson list",
+        type: "list",
+        maxLength: 720,
+        helper: "One item per line.",
+        defaultValue:
+          "Read music from the very start\nBuild rhythm skills\nReview technique and theory through weekly assignments\nPractice sight-reading at every lesson\nImprovise using sight-reading, technique, and theory skills\nLearn music from all eras\nExplore collaboration and composition\nPrepare for upcoming performances and festivals"
+      },
+      {
+        key: "classLessonsTitle",
+        label: "Class lessons heading",
+        type: "text",
+        maxLength: 80,
+        helper: "Heading for the class lessons section.",
+        defaultValue: "Class Lessons"
+      },
+      {
+        key: "classLessonsBody",
+        label: "Class lessons body",
+        type: "textarea",
+        maxLength: 680,
+        helper: "Paragraphs for the class lessons section.",
+        defaultValue:
+          "Class lessons give students a chance to make friends, share music, play games, practice performing for a friendly audience, learn music history, prepare for theory exams, listen to professional recordings, and build skills that support their private study.\n\nClasses are formed with age and ability in mind and meet on Saturday afternoons 3-5 times during the school year."
+      },
+      {
+        key: "recitalsTitle",
+        label: "Recitals heading",
+        type: "text",
+        maxLength: 80,
+        helper: "Heading for the recitals section.",
+        defaultValue: "Recitals"
+      },
+      {
+        key: "recitalsBody",
+        label: "Recitals body",
+        type: "textarea",
+        maxLength: 240,
+        helper: "Intro paragraph for the recitals section.",
+        defaultValue: "Students in Rene’s studio participate in two to three recitals each year. All students are expected to participate."
+      },
+      {
+        key: "recitalItems",
+        label: "Recital list",
+        type: "list",
+        maxLength: 680,
+        helper: "One recital per line. Use: Label | Description",
+        defaultValue:
+          "Fall | Late October or early November for all private lesson students, usually with one contemporary and one historical memorized piece.\nWinter | For students participating in Bach/Baroque Festival/Competition or preparing music by Bach or another Baroque composer.\nSpring | Late spring recital for all private lesson students with varied repertoire."
+      },
+      {
+        key: "festivalsEyebrow",
+        label: "Festivals label",
+        type: "text",
+        maxLength: 60,
+        helper: "Small label above the festivals section.",
+        defaultValue: "Festivals"
+      },
+      {
+        key: "festivalsTitle",
+        label: "Festivals heading",
+        type: "text",
+        maxLength: 130,
+        helper: "Heading for the festivals section.",
+        defaultValue: "NVMTA events help students prepare, perform, and grow."
+      },
+      {
+        key: "festivalItems",
+        label: "Festival list",
+        type: "list",
+        maxLength: 1300,
+        helper: "One festival per line. Use: Label | Description",
+        defaultValue:
+          "Fall Festival (optional) | emphasizes Contemporary music. I usually register the top 10 best prepared students for this event.\nTheory Mastery Day | has graded tests up to level 12. These are provided from VMTA and required for all of my students except for primer level.\nBach/Baroque Festival/Competition | is for music by Bach or other composers who lived from 1600-1750. This is an option usually after at least three years of piano study and by invitation.\nComposition Contests | One of the NVMTA Composition contest winners is chosen each year to have their piece orchestrated by the McLean Symphony. There are also some $$ prizes. I also encourage students to participate in the PTA Reflections Contest.\nSonata Festival | is sponsored by NVMTA and is held in the Spring. I usually register the top 10 best prepared students for this event. (optional)"
+      }
+    ]
+  },
+  {
+    key: "adultLessons",
+    label: "Adult Lessons",
+    path: "/lessons/adults",
+    fields: [
+      {
+        key: "pageEyebrow",
+        label: "Page eyebrow",
+        type: "text",
+        maxLength: 60,
+        helper: "Short label above the adult lessons page title.",
+        defaultValue: "Adult piano lessons"
+      },
+      {
+        key: "pageTitle",
+        label: "Page title",
+        type: "text",
+        maxLength: 120,
+        helper: "Main adult lessons page title.",
+        defaultValue: "A thoughtful place to begin, return, or keep growing."
+      },
+      {
+        key: "pageIntro",
+        label: "Intro copy",
+        type: "textarea",
+        maxLength: 950,
+        helper: "Intro paragraphs under the adult lessons title.",
+        defaultValue:
+          "If this is a lifetime goal of yours or you want a new hobby or something challenging or different in your life, now is a great time to take lessons as an adult. We will cover all aspects of music instruction from beginning to early advanced and it will be personalized to you. Adults are welcome to participate in recitals, but it is not required. All of the adults in the studio gather about twice a year to play for and encourage each other. Themes are chosen by the students and then we develop a program.\n\nEarly morning hours before work are available or lesson times during the work or school day. Much research is available about the cognitive benefits of music study—-and of course, there is much joy in making music!"
+      },
+      {
+        key: "studyEyebrow",
+        label: "Study section label",
+        type: "text",
+        maxLength: 60,
+        helper: "Small label beside the adult lessons image.",
+        defaultValue: "Adult Study"
+      },
+      {
+        key: "studyTitle",
+        label: "Study section heading",
+        type: "text",
+        maxLength: 130,
+        helper: "Heading beside the adult lessons image.",
+        defaultValue: "Lessons shaped around your goals, pace, and musical interests."
+      },
+      {
+        key: "studyCta",
+        label: "Study section button",
+        type: "text",
+        maxLength: 45,
+        helper: "Button text beside the adult lessons image.",
+        defaultValue: "Ask about adult lessons"
+      },
+      {
+        key: "privateEyebrow",
+        label: "Private lessons label",
+        type: "text",
+        maxLength: 60,
+        helper: "Small label above the weekly work section.",
+        defaultValue: "Private Lessons"
+      },
+      {
+        key: "privateTitle",
+        label: "Private lessons heading",
+        type: "text",
+        maxLength: 110,
+        helper: "Heading above the adult weekly work section.",
+        defaultValue: "What students work on each week"
+      },
+      {
+        key: "privateBody",
+        label: "Private lessons body",
+        type: "textarea",
+        maxLength: 320,
+        helper: "Paragraph above the adult weekly work list.",
+        defaultValue:
+          "Adult lessons are tailored to each student. Some adults want a steady weekly routine, while others prefer flexible or every-other-week lessons."
+      },
+      {
+        key: "privateItems",
+        label: "Private lesson list",
+        type: "list",
+        maxLength: 720,
+        helper: "One item per line.",
+        defaultValue:
+          "Read music with confidence\nBuild rhythm skills\nDevelop technique that supports comfortable playing\nPractice sight-reading\nStudy theory in practical, musical ways\nChoose repertoire that fits your goals\nPrepare music for informal adult gatherings"
       }
     ]
   },

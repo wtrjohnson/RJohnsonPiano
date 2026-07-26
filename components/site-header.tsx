@@ -63,7 +63,7 @@ export function SiteHeader() {
     return null;
   }
 
-  const isCondensed = !isHome || isScrolled;
+  const isCondensed = !isHome || isScrolled || mobileNavOpen;
 
   return (
     <>

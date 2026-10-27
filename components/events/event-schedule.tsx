@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { eventCategoryOptions } from "@/lib/event-options";
 import { plainTextFromRichText } from "@/lib/rich-text";
 
@@ -22,6 +22,15 @@ const allEventsFilter = "All events";
 
 export function EventSchedule({ events }: { events: EventItem[] }) {
   const [selectedCategory, setSelectedCategory] = useState(allEventsFilter);
+  const [showPastEvents, setShowPastEvents] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const refreshCurrentTime = () => setNow(new Date());
+    const interval = window.setInterval(refreshCurrentTime, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
   const categories = useMemo(() => {
     const availableCategories = new Set(events.map((event) => event.category));
     const orderedCategories = eventCategoryOptions.filter((category) => availableCategories.has(category));
@@ -34,7 +43,11 @@ export function EventSchedule({ events }: { events: EventItem[] }) {
     () => (selectedCategory === allEventsFilter ? events : events.filter((event) => event.category === selectedCategory)),
     [events, selectedCategory]
   );
-  const groupedEvents = useMemo(() => groupEventsByTerm(filteredEvents), [filteredEvents]);
+  const { pastEvents: allPastEvents } = useMemo(() => splitEventsByDate(events, now), [events, now]);
+  const { upcomingEvents, pastEvents } = useMemo(() => splitEventsByDate(filteredEvents, now), [filteredEvents, now]);
+  const upcomingGroups = useMemo(() => groupEventsByTerm(upcomingEvents, "ascending"), [upcomingEvents]);
+  const pastGroups = useMemo(() => groupEventsByTerm(pastEvents, "descending"), [pastEvents]);
+  const hasPastEvents = allPastEvents.length > 0;
 
   return (
     <section className="bg-white">
@@ -66,30 +79,55 @@ export function EventSchedule({ events }: { events: EventItem[] }) {
               </div>
             </aside>
 
-            {groupedEvents.length ? (
-              <div className="grid gap-12">
-                {groupedEvents.map(({ term, events: termEvents }) => (
-                  <section key={term.label} className="scroll-mt-[112px]">
-                    <div className="sticky top-[94px] z-20 border-b-2 border-black bg-white pb-4 pt-3">
-                      <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Studio Term</p>
-                      <h2 className="mt-2 text-3xl font-black leading-[1.08]">{term.label}</h2>
+            <div className="grid gap-12">
+              {upcomingGroups.length ? (
+                <EventGroups groups={upcomingGroups} />
+              ) : (
+                <div className="border-2 border-black bg-white p-6">
+                  <h2 className="text-2xl font-black">No upcoming events match that filter.</h2>
+                  <p className="mt-3 text-lg font-medium leading-8 text-black/72">Please check back for future studio dates.</p>
+                  {selectedCategory !== allEventsFilter ? (
+                    <button type="button" onClick={() => setSelectedCategory(allEventsFilter)} className="mt-5 font-black text-studioBlue underline underline-offset-4">
+                      Clear filters
+                    </button>
+                  ) : null}
+                </div>
+              )}
+
+              {hasPastEvents ? (
+                <section className="border-t-2 border-black pt-8">
+                  <button
+                    type="button"
+                    aria-expanded={showPastEvents}
+                    aria-controls="past-events"
+                    onClick={() => setShowPastEvents((isOpen) => !isOpen)}
+                    className="flex w-full items-center justify-between gap-4 text-left"
+                  >
+                    <span>
+                      <span className="block text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Calendar archive</span>
+                      <span className="mt-2 block text-2xl font-black">{showPastEvents ? "Hide past events" : `View past events (${pastEvents.length})`}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-3xl font-black text-studioBlue">{showPastEvents ? "−" : "+"}</span>
+                  </button>
+
+                  {showPastEvents ? (
+                    <div id="past-events" className="mt-8">
+                      <header className="border-b-2 border-black pb-4">
+                        <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Calendar archive</p>
+                        <h2 className="mt-2 text-3xl font-black leading-[1.08]">Past events</h2>
+                      </header>
+                      <div className="mt-6">
+                        {pastGroups.length ? (
+                          <EventGroups groups={pastGroups} />
+                        ) : (
+                          <p className="font-medium leading-7 text-black/72">No past events match that filter.</p>
+                        )}
+                      </div>
                     </div>
-                    <div className="divide-y-2 divide-black/12">
-                      {termEvents.map((event) => (
-                        <EventRow key={`${event.title}-${event.startAt}`} event={event} href={`/events/${event.id ?? event.fallbackId}`} />
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <div className="border-2 border-black bg-white p-6">
-                <h2 className="text-2xl font-black">No events match that filter.</h2>
-                <button type="button" onClick={() => setSelectedCategory(allEventsFilter)} className="mt-5 font-black text-studioBlue underline underline-offset-4">
-                  Clear filters
-                </button>
-              </div>
-            )}
+                  ) : null}
+                </section>
+              ) : null}
+            </div>
           </>
         ) : (
           <div className="border-2 border-black bg-white p-6">
@@ -99,6 +137,26 @@ export function EventSchedule({ events }: { events: EventItem[] }) {
         )}
       </div>
     </section>
+  );
+}
+
+function EventGroups({ groups }: { groups: ReturnType<typeof groupEventsByTerm> }) {
+  return (
+    <div className="grid gap-12">
+      {groups.map(({ term, events: termEvents }) => (
+        <section key={term.label} className="scroll-mt-[112px]">
+          <div className="sticky top-[94px] z-20 border-b-2 border-black bg-white pb-4 pt-3">
+            <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Studio Term</p>
+            <h2 className="mt-2 text-3xl font-black leading-[1.08]">{term.label}</h2>
+          </div>
+          <div className="divide-y-2 divide-black/12">
+            {termEvents.map((event) => (
+              <EventRow key={`${event.title}-${event.startAt}`} event={event} href={`/events/${event.id ?? event.fallbackId}`} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -136,17 +194,30 @@ function DateCard({ date }: { date: Date }) {
   );
 }
 
-function groupEventsByTerm(events: EventItem[]) {
+function splitEventsByDate(events: EventItem[], now: Date) {
+  return events.reduce<{ upcomingEvents: EventItem[]; pastEvents: EventItem[] }>(
+    (groups, event) => {
+      const effectiveEndAt = new Date(event.endAt ?? event.startAt);
+      if (effectiveEndAt.getTime() < now.getTime()) groups.pastEvents.push(event);
+      else groups.upcomingEvents.push(event);
+      return groups;
+    },
+    { upcomingEvents: [], pastEvents: [] }
+  );
+}
+
+function groupEventsByTerm(events: EventItem[], direction: "ascending" | "descending") {
   const grouped = new Map<string, { term: StudioTerm; events: EventItem[] }>();
 
-  for (const event of [...events].sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())) {
+  const multiplier = direction === "ascending" ? 1 : -1;
+  for (const event of [...events].sort((a, b) => multiplier * (new Date(a.startAt).getTime() - new Date(b.startAt).getTime()))) {
     const term = getStudioTerm(event);
     const group = grouped.get(term.label) ?? { term, events: [] };
     group.events.push(event);
     grouped.set(term.label, group);
   }
 
-  return Array.from(grouped.values()).sort((a, b) => a.term.sortValue - b.term.sortValue);
+  return Array.from(grouped.values()).sort((a, b) => multiplier * (a.term.sortValue - b.term.sortValue));
 }
 
 type StudioTerm = {

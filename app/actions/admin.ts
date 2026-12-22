@@ -93,7 +93,7 @@ export async function saveEvent(formData: FormData) {
   if (id) await database.update(events).set(values).where(eq(events.id, id));
   else await database.insert(events).values(values);
   revalidatePath("/events");
-  redirect("/admin/events");
+  redirect(adminEventsHref(formData));
 }
 
 export async function deleteEvent(formData: FormData) {
@@ -101,7 +101,11 @@ export async function deleteEvent(formData: FormData) {
   const id = maybeId(formData);
   if (id) await needDb().delete(events).where(eq(events.id, id));
   revalidatePath("/events");
-  redirect("/admin/events");
+  redirect(adminEventsHref(formData));
+}
+
+function adminEventsHref(formData: FormData) {
+  return formData.get("returnTab") === "past" ? "/admin/events?tab=past" : "/admin/events";
 }
 
 export async function savePolicy(formData: FormData) {

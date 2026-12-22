@@ -11,6 +11,7 @@ import {
   Home,
   LayoutDashboard,
   Newspaper,
+  Pin,
   PencilLine,
   Plus,
   Quote,
@@ -37,6 +38,7 @@ const primaryNav = [
 const quickNew = [
   { label: "Blog Post", href: "/admin/blog?new=1", icon: Newspaper },
   { label: "Event", href: "/admin/events?new=1", icon: CalendarDays },
+  { label: "Term Note", href: "/admin/events?newNote=1", icon: Pin },
   { label: "Policy", href: "/admin/policies?new=1", icon: ScrollText },
   { label: "Tuition Setting", href: "/admin/tuition?new=1", icon: ReceiptText },
   { label: "Resource", href: "/admin/resources?new=1", icon: FileText },

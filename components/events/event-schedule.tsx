@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { eventCategoryOptions } from "@/lib/event-options";
 import { plainTextFromRichText } from "@/lib/rich-text";
+import { RichTextContent } from "@/components/rich-text-content";
+import { getEventTerm, studioTerm, termEndTime, type StudioTerm, type StudioTermName } from "@/lib/studio-terms";
 
 type EventItem = {
   id?: number;
@@ -15,12 +17,18 @@ type EventItem = {
   description?: string;
 };
 
-type StudioTermName = "Summer Term" | "Fall Term" | "Winter Term" | "Spring Term";
+export type TermNoteItem = {
+  id: number;
+  termName: StudioTermName;
+  termYear: number;
+  title: string;
+  body: string;
+};
 
-const termOrder: StudioTermName[] = ["Summer Term", "Fall Term", "Winter Term", "Spring Term"];
+type TermGroup = { term: StudioTerm; notes: TermNoteItem[]; events: EventItem[] };
 const allEventsFilter = "All events";
 
-export function EventSchedule({ events }: { events: EventItem[] }) {
+export function EventSchedule({ events, termNotes = [] }: { events: EventItem[]; termNotes?: TermNoteItem[] }) {
   const [selectedCategory, setSelectedCategory] = useState(allEventsFilter);
   const [showPastEvents, setShowPastEvents] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -45,14 +53,16 @@ export function EventSchedule({ events }: { events: EventItem[] }) {
   );
   const { pastEvents: allPastEvents } = useMemo(() => splitEventsByDate(events, now), [events, now]);
   const { upcomingEvents, pastEvents } = useMemo(() => splitEventsByDate(filteredEvents, now), [filteredEvents, now]);
-  const upcomingGroups = useMemo(() => groupEventsByTerm(upcomingEvents, "ascending"), [upcomingEvents]);
-  const pastGroups = useMemo(() => groupEventsByTerm(pastEvents, "descending"), [pastEvents]);
-  const hasPastEvents = allPastEvents.length > 0;
+  // A note stays with the upcoming terms until its term is over (judged on all events, not the filter).
+  const { upcomingNotes, pastNotes } = useMemo(() => splitNotesByTerm(termNotes, events, now), [termNotes, events, now]);
+  const upcomingGroups = useMemo(() => groupEventsByTerm(upcomingEvents, upcomingNotes, "ascending"), [upcomingEvents, upcomingNotes]);
+  const pastGroups = useMemo(() => groupEventsByTerm(pastEvents, pastNotes, "descending"), [pastEvents, pastNotes]);
+  const hasPastEvents = allPastEvents.length > 0 || pastNotes.length > 0;
 
   return (
     <section className="bg-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:grid lg:grid-cols-[112px_minmax(0,64rem)] lg:gap-10 lg:px-8">
-        {events.length ? (
+        {events.length || termNotes.length ? (
           <>
             <aside className="mb-8 border-2 border-black bg-white p-3 lg:sticky lg:top-[94px] lg:mb-0 lg:self-start">
               <div>
@@ -143,12 +153,19 @@ export function EventSchedule({ events }: { events: EventItem[] }) {
 function EventGroups({ groups }: { groups: ReturnType<typeof groupEventsByTerm> }) {
   return (
     <div className="grid gap-12">
-      {groups.map(({ term, events: termEvents }) => (
+      {groups.map(({ term, notes, events: termEvents }) => (
         <section key={term.label} className="scroll-mt-[112px]">
           <div className="sticky top-[94px] z-20 border-b-2 border-black bg-white pb-4 pt-3">
             <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Studio Term</p>
             <h2 className="mt-2 text-3xl font-black leading-[1.08]">{term.label}</h2>
           </div>
+          {notes.length ? (
+            <div className="mt-5 grid gap-2">
+              {notes.map((note) => (
+                <TermNote key={note.id} note={note} />
+              ))}
+            </div>
+          ) : null}
           <div className="divide-y-2 divide-black/12">
             {termEvents.map((event) => (
               <EventRow key={`${event.title}-${event.startAt}`} event={event} href={`/events/${event.id ?? event.fallbackId}`} />
@@ -157,6 +174,22 @@ function EventGroups({ groups }: { groups: ReturnType<typeof groupEventsByTerm> 
         </section>
       ))}
     </div>
+  );
+}
+
+function TermNote({ note }: { note: TermNoteItem }) {
+  return (
+    <details className="group border border-black/15 bg-white">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 transition hover:bg-black/[0.025] [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block text-xs font-bold uppercase tracking-[0.12em] text-black/50">Term information</span>
+          <span className="mt-0.5 block text-lg font-bold leading-tight">{note.title}</span>
+        </span>
+        <span aria-hidden="true" className="text-2xl font-bold text-black/40 group-open:hidden">+</span>
+        <span aria-hidden="true" className="hidden text-2xl font-bold text-black/40 group-open:inline">−</span>
+      </summary>
+      {note.body ? <RichTextContent html={note.body} className="border-t border-black/10 px-4 py-3 font-medium leading-7 text-black/80" /> : null}
+    </details>
   );
 }
 
@@ -206,59 +239,34 @@ function splitEventsByDate(events: EventItem[], now: Date) {
   );
 }
 
-function groupEventsByTerm(events: EventItem[], direction: "ascending" | "descending") {
-  const grouped = new Map<string, { term: StudioTerm; events: EventItem[] }>();
+function splitNotesByTerm(notes: TermNoteItem[], events: EventItem[], now: Date) {
+  const upcomingNotes: TermNoteItem[] = [];
+  const pastNotes: TermNoteItem[] = [];
+  for (const note of notes) {
+    const over = termEndTime(studioTerm(note.termName, note.termYear), events) < now.getTime();
+    (over ? pastNotes : upcomingNotes).push(note);
+  }
+  return { upcomingNotes, pastNotes };
+}
+
+function groupEventsByTerm(events: EventItem[], notes: TermNoteItem[], direction: "ascending" | "descending") {
+  const grouped = new Map<string, TermGroup>();
+  const groupFor = (term: StudioTerm) => {
+    const group = grouped.get(term.label) ?? { term, notes: [], events: [] };
+    grouped.set(term.label, group);
+    return group;
+  };
 
   const multiplier = direction === "ascending" ? 1 : -1;
   for (const event of [...events].sort((a, b) => multiplier * (new Date(a.startAt).getTime() - new Date(b.startAt).getTime()))) {
-    const term = getStudioTerm(event);
-    const group = grouped.get(term.label) ?? { term, events: [] };
-    group.events.push(event);
-    grouped.set(term.label, group);
+    groupFor(getEventTerm(event)).events.push(event);
+  }
+  // Notes arrive already in their admin-set order.
+  for (const note of notes) {
+    groupFor(studioTerm(note.termName, note.termYear)).notes.push(note);
   }
 
   return Array.from(grouped.values()).sort((a, b) => multiplier * (a.term.sortValue - b.term.sortValue));
-}
-
-type StudioTerm = {
-  name: StudioTermName;
-  year: number;
-  label: string;
-  sortValue: number;
-};
-
-function getStudioTerm(event: EventItem): StudioTerm {
-  const date = new Date(event.startAt);
-  const explicitTerm = getExplicitTerm(event);
-  const name = explicitTerm ?? getTermFromDate(date);
-  const year = date.getFullYear();
-  const termIndex = termOrder.indexOf(name);
-
-  return {
-    name,
-    year,
-    label: `${name} ${year}`,
-    sortValue: year * 10 + (termIndex === -1 ? termOrder.length : termIndex)
-  };
-}
-
-function getExplicitTerm(event: EventItem): StudioTermName | null {
-  const searchable = `${event.title} ${event.category}`.toLowerCase();
-  if (searchable.includes("summer")) return "Summer Term";
-  if (searchable.includes("fall")) return "Fall Term";
-  if (searchable.includes("winter")) return "Winter Term";
-  if (searchable.includes("spring")) return "Spring Term";
-  return null;
-}
-
-function getTermFromDate(date: Date): StudioTermName {
-  const month = date.getMonth();
-  const day = date.getDate();
-
-  if (month >= 5 && month <= 7) return "Summer Term";
-  if (month >= 8 && month <= 11) return "Fall Term";
-  if (month <= 1 || (month === 2 && day <= 21)) return "Winter Term";
-  return "Spring Term";
 }
 
 function monthLabel(date: Date) {

@@ -9,6 +9,7 @@ import {
   policySections,
   resources,
   testimonials,
+  termNotes,
   tuitionSettings
 } from "@/db/schema";
 import { getPageContentDefaults } from "@/lib/page-content";
@@ -62,6 +63,32 @@ export async function getPastEvents(limit = 12) {
 export async function getAllEvents() {
   if (!db) return seedEvents;
   return db.select().from(events).orderBy(asc(events.startAt));
+}
+
+// Term notes fall back to none if the term_notes table is missing (migration 0004 not yet run),
+// so the calendar keeps working.
+export async function getAllTermNotes() {
+  if (!db) return [];
+  try {
+    return await db.select().from(termNotes).orderBy(asc(termNotes.termYear), asc(termNotes.sortOrder), asc(termNotes.id));
+  } catch (error) {
+    console.error("Could not load term notes", error);
+    return [];
+  }
+}
+
+export async function getPublishedTermNotes() {
+  if (!db) return [];
+  try {
+    return await db
+      .select()
+      .from(termNotes)
+      .where(eq(termNotes.isPublished, true))
+      .orderBy(asc(termNotes.termYear), asc(termNotes.sortOrder), asc(termNotes.id));
+  } catch (error) {
+    console.error("Could not load term notes", error);
+    return [];
+  }
 }
 
 export async function getPublishedEvents() {

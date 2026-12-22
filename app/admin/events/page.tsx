@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
-import { deleteEvent, saveEvent } from "@/app/actions/admin";
+import { deleteEvent, deleteTermNote, saveEvent, saveTermNote } from "@/app/actions/admin";
 import { SelectInput, TextInput } from "@/components/admin/admin-form";
 import { Checkbox, EditorActions, EditorHeader, PreviewNotice, getIndexParam } from "@/components/admin/admin-editor";
 import { LocationPresetInput } from "@/components/admin/location-preset-input";
@@ -9,14 +9,19 @@ import { getNumericParam, itemId } from "@/components/admin/visual-editor";
 import { RichTextContent } from "@/components/rich-text-content";
 import { eventCategoryOptions } from "@/lib/event-options";
 import { requireAdmin } from "@/lib/auth";
-import { getAllEvents } from "@/lib/content";
+import { getAllEvents, getAllTermNotes } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
 import { formatDateTime } from "@/lib/format";
+import { isStudioTermName, studioTerm, studioTermNames, termEndTime } from "@/lib/studio-terms";
 
-export default async function AdminEventsPage({ searchParams }: { searchParams?: Promise<{ edit?: string; editIndex?: string; new?: string; tab?: string }> }) {
+export default async function AdminEventsPage({
+  searchParams
+}: {
+  searchParams?: Promise<{ edit?: string; editIndex?: string; new?: string; tab?: string; editNote?: string; newNote?: string }>;
+}) {
   await requireAdmin();
   const params = searchParams ? await searchParams : {};
-  const events = await getAllEvents();
+  const [events, termNotes] = await Promise.all([getAllEvents(), getAllTermNotes()]);
   const editId = getNumericParam(params.edit);
   const editIndex = getIndexParam(params.editIndex);
   const editing = editId ? events.find((event) => itemId(event) === editId) : editIndex !== null ? events[editIndex] : undefined;
@@ -27,6 +32,12 @@ export default async function AdminEventsPage({ searchParams }: { searchParams?:
     return <EventEditor event={editing} canSave={databaseReady} returnTab={tab} />;
   }
 
+  const editNoteId = getNumericParam(params.editNote);
+  const editingNote = editNoteId ? termNotes.find((note) => note.id === editNoteId) : undefined;
+  if (params.newNote || editingNote) {
+    return <TermNoteEditor note={editingNote} canSave={databaseReady} returnTab={tab} />;
+  }
+
   // Keep each event's index in the full list: editIndex links (no database) point into it.
   const now = Date.now();
   const indexed = events.map((event, index) => ({ event, index }));
@@ -35,6 +46,17 @@ export default async function AdminEventsPage({ searchParams }: { searchParams?:
     .sort((a, b) => new Date(b.event.startAt).getTime() - new Date(a.event.startAt).getTime());
   const upcomingEvents = indexed.filter(({ event }) => !isPastEvent(event, now));
   const visibleEvents = tab === "past" ? pastEvents : upcomingEvents;
+
+  // A term note belongs to Upcoming until its term is over (last published event ended, or season over).
+  const publishedEvents = events.filter((event) => event.isPublished !== false);
+  const notesWithTerm = termNotes.flatMap((note) => {
+    if (!isStudioTermName(note.termName)) return [];
+    const term = studioTerm(note.termName, note.termYear);
+    return [{ note, term, isPast: termEndTime(term, publishedEvents) < now }];
+  });
+  const visibleNotes = notesWithTerm
+    .filter(({ isPast }) => isPast === (tab === "past"))
+    .sort((a, b) => (tab === "past" ? -1 : 1) * (a.term.sortValue - b.term.sortValue) || a.note.sortOrder - b.note.sortOrder);
   const tabQuery = tab === "past" ? "&tab=past" : "";
 
   return (
@@ -46,9 +68,14 @@ export default async function AdminEventsPage({ searchParams }: { searchParams?:
               <p className="text-sm font-black uppercase tracking-[0.12em] text-studioBlue">Admin editing mode</p>
               <h1 className="mt-2 text-4xl font-black leading-[1.08] tracking-[0.01em] text-black sm:text-5xl">Studio Calendar</h1>
             </div>
-            <Link href={`/admin/events?new=1${tabQuery}`} className="studio-button w-fit rounded-t-[30px] px-4 py-3 text-sm">
-              Add new
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/admin/events?new=1${tabQuery}`} className="studio-button w-fit rounded-t-[30px] px-4 py-3 text-sm">
+                Add event
+              </Link>
+              <Link href={`/admin/events?newNote=1${tabQuery}`} className="studio-button w-fit rounded-t-[30px] px-4 py-3 text-sm">
+                Add term note
+              </Link>
+            </div>
           </div>
         </header>
 
@@ -57,10 +84,30 @@ export default async function AdminEventsPage({ searchParams }: { searchParams?:
           <EventTabLink href="/admin/events?tab=past" label="Past" count={pastEvents.length} active={tab === "past"} />
         </nav>
 
+        {visibleNotes.length ? (
+          <div className="grid gap-2 border-b-2 border-black/12 py-5">
+            {visibleNotes.map(({ note, term }) => (
+              <article key={note.id} className="flex flex-col gap-3 border border-black/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-black/50">
+                    Term note · {term.label}
+                    {note.isPublished === false ? " · Draft" : ""}
+                  </p>
+                  <h2 className="mt-0.5 text-lg font-bold leading-tight">{note.title}</h2>
+                </div>
+                <Link href={`/admin/events?editNote=${note.id}${tabQuery}`} className="studio-button h-fit w-fit gap-2 rounded-t-[30px] px-4 py-3 text-sm">
+                  <Pencil size={16} />
+                  Edit
+                </Link>
+              </article>
+            ))}
+          </div>
+        ) : null}
+
         {visibleEvents.length === 0 ? (
           <div className="py-12">
             <h2 className="text-2xl font-black">{tab === "past" ? "No past events yet." : "No upcoming events."}</h2>
-            {tab === "upcoming" ? <p className="mt-2 font-medium text-black/60">Use Add new to schedule one.</p> : null}
+            {tab === "upcoming" ? <p className="mt-2 font-medium text-black/60">Use Add event to schedule one.</p> : null}
           </div>
         ) : null}
 
@@ -147,6 +194,44 @@ function EventEditor({ event, canSave, returnTab }: { event?: any; canSave: bool
           <Checkbox name="isPublished" label="Published" defaultChecked={event?.isPublished ?? true} />
 
           <EditorActions canSave={canSave} isEditing={Boolean(id)} deleteAction={deleteEvent} deleteId={id} saveLabel={event ? "Update event" : "Create event"} />
+        </form>
+      </div>
+    </section>
+  );
+}
+
+function TermNoteEditor({ note, canSave, returnTab }: { note?: any; canSave: boolean; returnTab: EventTab }) {
+  const id: number | null = note?.id ?? null;
+  const backHref = returnTab === "past" ? "/admin/events?tab=past" : "/admin/events";
+  const thisYear = new Date().getFullYear();
+  const years = Array.from(new Set([thisYear - 1, thisYear, thisYear + 1, thisYear + 2, ...(note ? [note.termYear] : [])]))
+    .sort()
+    .map(String);
+  const nextYear = new Date().getMonth() >= 9 ? thisYear + 1 : thisYear;
+
+  return (
+    <section className="bg-white">
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <EditorHeader backHref={backHref} eyebrow="Edit term note" title={note ? note.title : "New term note"} />
+
+        <form action={saveTermNote} className="grid gap-8 py-8">
+          {id ? <input type="hidden" name="id" value={id} /> : null}
+          <input type="hidden" name="returnTab" value={returnTab} />
+          <PreviewNotice canSave={canSave} />
+          <p className="font-medium leading-7 text-black/70">
+            Term notes have no date. They stay pinned, collapsed, above that term&apos;s events on the public calendar until the term&apos;s last event is over.
+          </p>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            <SelectInput name="termName" label="Term" defaultValue={note?.termName ?? "Winter Term"} options={studioTermNames} />
+            <SelectInput name="termYear" label="Year" defaultValue={String(note?.termYear ?? nextYear)} options={years} />
+            <TextInput name="sortOrder" label="Order (lower shows first)" type="number" defaultValue={note?.sortOrder ?? 0} />
+          </div>
+          <TextInput name="title" label="Title" defaultValue={note?.title} />
+          <RichTextEditor name="body" label="Details" defaultValue={note?.body} minHeight="min-h-[320px]" />
+          <Checkbox name="isPublished" label="Published" defaultChecked={note?.isPublished ?? true} />
+
+          <EditorActions canSave={canSave} isEditing={Boolean(id)} deleteAction={deleteTermNote} deleteId={id} saveLabel={note ? "Update term note" : "Create term note"} />
         </form>
       </div>
     </section>

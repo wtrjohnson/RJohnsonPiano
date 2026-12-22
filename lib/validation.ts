@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isSafeHref, isSafeImageSrc } from "@/lib/safe-url";
+import { studioTermNames } from "@/lib/studio-terms";
 
 export const leadSchema = z.object({
   firstName: z.string().trim().min(1, "Please enter your first name.").max(80),
@@ -43,6 +44,15 @@ export const eventSchema = z.object({
   startAt: z.string().min(1),
   endAt: z.string().optional(),
   externalUrl: z.string().optional().refine(isSafeHref, "Use a valid http(s), mail, phone, or site URL."),
+  isPublished: z.coerce.boolean().default(true)
+});
+
+export const termNoteSchema = z.object({
+  termName: z.enum(studioTermNames),
+  termYear: z.coerce.number().int().min(2000).max(2100),
+  title: z.string().min(3).max(180),
+  body: z.string().optional(),
+  sortOrder: z.coerce.number().int().default(0),
   isPublished: z.coerce.boolean().default(true)
 });
 

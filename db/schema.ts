@@ -30,6 +30,19 @@ export const blogPosts = pgTable("blog_posts", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
 });
 
+// Undated information pinned to the top of a studio term (e.g. trio group assignments).
+export const termNotes = pgTable("term_notes", {
+  id: serial("id").primaryKey(),
+  termName: varchar("term_name", { length: 20 }).notNull(),
+  termYear: integer("term_year").notNull(),
+  title: varchar("title", { length: 180 }).notNull(),
+  body: text("body").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isPublished: boolean("is_published").default(true).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
+
 export const events = pgTable("events", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 180 }).notNull(),

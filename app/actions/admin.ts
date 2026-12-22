@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { blogPosts, events, leads, pageContent, pageSections, policySections, resources, testimonials, tuitionSettings } from "@/db/schema";
+import { blogPosts, events, leads, pageContent, pageSections, policySections, resources, termNotes, testimonials, tuitionSettings } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { getPageContentDefinition } from "@/lib/page-content";
 import { safeHref, safeImageSrc } from "@/lib/safe-url";
@@ -13,6 +13,7 @@ import { normalizeTuitionPricingConfig } from "@/lib/tuition-pricing";
 import {
   blogPostSchema,
   eventSchema,
+  termNoteSchema,
   policySchema,
   pageSectionSchema,
   resourceSchema,
@@ -100,6 +101,28 @@ export async function deleteEvent(formData: FormData) {
   await requireAdmin();
   const id = maybeId(formData);
   if (id) await needDb().delete(events).where(eq(events.id, id));
+  revalidatePath("/events");
+  redirect(adminEventsHref(formData));
+}
+
+export async function saveTermNote(formData: FormData) {
+  await requireAdmin();
+  const raw = formObject(formData);
+  raw.isPublished = formData.get("isPublished") === "true";
+  const parsed = termNoteSchema.parse(raw);
+  const values = { ...parsed, body: sanitizeHtml(parsed.body ?? ""), updatedAt: new Date() };
+  const id = maybeId(formData);
+  const database = needDb();
+  if (id) await database.update(termNotes).set(values).where(eq(termNotes.id, id));
+  else await database.insert(termNotes).values(values);
+  revalidatePath("/events");
+  redirect(adminEventsHref(formData));
+}
+
+export async function deleteTermNote(formData: FormData) {
+  await requireAdmin();
+  const id = maybeId(formData);
+  if (id) await needDb().delete(termNotes).where(eq(termNotes.id, id));
   revalidatePath("/events");
   redirect(adminEventsHref(formData));
 }

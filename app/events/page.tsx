@@ -2,7 +2,8 @@ import { EventSchedule } from "@/components/events/event-schedule";
 import { PageSections } from "@/components/page-sections";
 import { PageShell } from "@/components/page-shell";
 import { RichTextContent } from "@/components/rich-text-content";
-import { getPageContent, getPublishedEvents, getPublishedPageSections } from "@/lib/content";
+import { getPageContent, getPublishedEvents, getPublishedPageSections, getPublishedTermNotes } from "@/lib/content";
+import { isStudioTermName } from "@/lib/studio-terms";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -12,7 +13,12 @@ export const metadata = pageMetadata({
 });
 
 export default async function EventsPage() {
-  const [events, copy, sections] = await Promise.all([getPublishedEvents(), getPageContent("events"), getPublishedPageSections("events")]);
+  const [events, termNotes, copy, sections] = await Promise.all([
+    getPublishedEvents(),
+    getPublishedTermNotes(),
+    getPageContent("events"),
+    getPublishedPageSections("events")
+  ]);
 
   return (
     <>
@@ -30,6 +36,11 @@ export default async function EventsPage() {
           category: event.category,
           description: event.description
         }))}
+        termNotes={termNotes.flatMap((note) =>
+          isStudioTermName(note.termName)
+            ? [{ id: note.id, termName: note.termName, termYear: note.termYear, title: note.title, body: note.body }]
+            : []
+        )}
       />
       <PageSections sections={sections} />
     </>

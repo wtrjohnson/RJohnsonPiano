@@ -17,7 +17,8 @@ type EventItem = {
 
 type StudioTermName = "Summer Term" | "Fall Term" | "Winter Term" | "Spring Term";
 
-const termOrder: StudioTermName[] = ["Summer Term", "Fall Term", "Winter Term", "Spring Term"];
+// Calendar-year order: a term's sort value is year * 10 + its index here.
+const termOrder: StudioTermName[] = ["Winter Term", "Spring Term", "Summer Term", "Fall Term"];
 const allEventsFilter = "All events";
 
 export function EventSchedule({ events }: { events: EventItem[] }) {

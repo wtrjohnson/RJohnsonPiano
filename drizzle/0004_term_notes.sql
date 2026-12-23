@@ -1,4 +1,4 @@
-CREATE TABLE "term_notes" (
+CREATE TABLE IF NOT EXISTS "term_notes" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"term_name" varchar(20) NOT NULL,
 	"term_year" integer NOT NULL,

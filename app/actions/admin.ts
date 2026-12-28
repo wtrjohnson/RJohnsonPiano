@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getPageContentDefinition } from "@/lib/page-content";
 import { safeHref, safeImageSrc } from "@/lib/safe-url";
 import { sanitizeHtml } from "@/lib/sanitize-html";
+import { parseStudioDateTime } from "@/lib/studio-time";
 import { normalizeTuitionPricingConfig } from "@/lib/tuition-pricing";
 import {
   blogPostSchema,
@@ -85,8 +86,9 @@ export async function saveEvent(formData: FormData) {
     description: sanitizeHtml(parsed.description ?? ""),
     location: parsed.location ?? "",
     externalUrl: safeHref(parsed.externalUrl) || null,
-    startAt: new Date(parsed.startAt),
-    endAt: parsed.endAt ? new Date(parsed.endAt) : null,
+    // The form's datetime-local values have no zone: they are studio (Eastern) wall-clock times.
+    startAt: parseStudioDateTime(parsed.startAt),
+    endAt: parsed.endAt ? parseStudioDateTime(parsed.endAt) : null,
     updatedAt: new Date()
   };
   const id = maybeId(formData);

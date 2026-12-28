@@ -4,6 +4,7 @@ import { RichTextContent } from "@/components/rich-text-content";
 import { getPublishedEventById } from "@/lib/content";
 import { studioEventLocation } from "@/lib/event-options";
 import { formatDateTime } from "@/lib/format";
+import { STUDIO_TIME_ZONE, studioParts } from "@/lib/studio-time";
 import { plainTextFromRichText } from "@/lib/rich-text";
 import { pageMetadata } from "@/lib/seo";
 
@@ -133,7 +134,7 @@ function DatePanel({ date }: { date: Date }) {
   return (
     <div className="flex min-h-[148px] w-[128px] flex-col items-center justify-center rounded-tr-[48px] border-2 border-studioBlue bg-studioBlue px-4 py-5 text-center text-white shadow-[4px_4px_0_rgba(0,0,0,0.14)]">
       <p className="text-lg font-black uppercase leading-none tracking-[0.08em]">{monthLabel(date)}</p>
-      <p className="mt-3 text-6xl font-black leading-none">{date.getDate()}</p>
+      <p className="mt-3 text-6xl font-black leading-none">{studioParts(date).day}</p>
       <div className="mx-auto mt-3 h-px w-full bg-white/40" />
       <p className="mt-3 text-sm font-black leading-none">{timeLabel(date)}</p>
     </div>
@@ -222,9 +223,9 @@ function slugForFile(value: string) {
 }
 
 function monthLabel(date: Date) {
-  return new Intl.DateTimeFormat("en-US", { month: "short" }).format(date);
+  return new Intl.DateTimeFormat("en-US", { timeZone: STUDIO_TIME_ZONE, month: "short" }).format(date);
 }
 
 function timeLabel(date: Date) {
-  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(date);
+  return new Intl.DateTimeFormat("en-US", { timeZone: STUDIO_TIME_ZONE, hour: "numeric", minute: "2-digit" }).format(date);
 }

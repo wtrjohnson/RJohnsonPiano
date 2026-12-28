@@ -12,6 +12,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getAllEvents, getAllTermNotes } from "@/lib/content";
 import { hasDatabase } from "@/lib/env";
 import { formatDateTime } from "@/lib/format";
+import { studioDateTimeInputValue } from "@/lib/studio-time";
 import { isStudioTermName, studioTerm, studioTermNames, termEndTime } from "@/lib/studio-terms";
 
 export default async function AdminEventsPage({
@@ -187,8 +188,8 @@ function EventEditor({ event, canSave, returnTab }: { event?: any; canSave: bool
           <RichTextEditor name="description" label="Description" defaultValue={event?.description} minHeight="min-h-[240px]" />
           <LocationPresetInput defaultValue={event?.location ?? ""} />
           <div className="grid gap-5 md:grid-cols-2">
-            <TextInput name="startAt" label="Starts" type="datetime-local" defaultValue={dateTimeValue(event?.startAt)} />
-            <TextInput name="endAt" label="Ends" type="datetime-local" defaultValue={dateTimeValue(event?.endAt)} required={false} />
+            <TextInput name="startAt" label="Starts (Eastern time)" type="datetime-local" defaultValue={dateTimeValue(event?.startAt)} />
+            <TextInput name="endAt" label="Ends (Eastern time)" type="datetime-local" defaultValue={dateTimeValue(event?.endAt)} required={false} />
           </div>
           <TextInput name="externalUrl" label="External URL" defaultValue={event?.externalUrl} required={false} />
           <Checkbox name="isPublished" label="Published" defaultChecked={event?.isPublished ?? true} />
@@ -239,5 +240,5 @@ function TermNoteEditor({ note, canSave, returnTab }: { note?: any; canSave: boo
 }
 
 function dateTimeValue(value?: Date | string | null) {
-  return value ? new Date(value).toISOString().slice(0, 16) : "";
+  return studioDateTimeInputValue(value);
 }

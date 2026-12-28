@@ -1,5 +1,7 @@
 // Studio terms shared by the public calendar and the admin Studio Calendar.
 
+import { studioDate, studioParts } from "@/lib/studio-time";
+
 export const studioTermNames = ["Winter Term", "Spring Term", "Summer Term", "Fall Term"] as const;
 export type StudioTermName = (typeof studioTermNames)[number];
 
@@ -22,8 +24,8 @@ export function studioTerm(name: StudioTermName, year: number): StudioTerm {
 }
 
 export function getEventTerm(event: TermEvent): StudioTerm {
-  const date = new Date(event.startAt);
-  return studioTerm(getExplicitTerm(event) ?? getTermFromDate(date), date.getFullYear());
+  const { year, month, day } = studioParts(event.startAt);
+  return studioTerm(getExplicitTerm(event) ?? getTermFromDate(month, day), year);
 }
 
 function getExplicitTerm(event: TermEvent): StudioTermName | null {
@@ -35,10 +37,7 @@ function getExplicitTerm(event: TermEvent): StudioTermName | null {
   return null;
 }
 
-function getTermFromDate(date: Date): StudioTermName {
-  const month = date.getMonth();
-  const day = date.getDate();
-
+function getTermFromDate(month: number, day: number): StudioTermName {
   if (month >= 5 && month <= 7) return "Summer Term";
   if (month >= 8 && month <= 11) return "Fall Term";
   if (month <= 1 || (month === 2 && day <= 21)) return "Winter Term";
@@ -48,7 +47,7 @@ function getTermFromDate(date: Date): StudioTermName {
 // Last moment of a term's season, matching getTermFromDate's boundaries.
 function seasonEnd(term: StudioTerm) {
   const [month, day] = { "Winter Term": [2, 21], "Spring Term": [4, 31], "Summer Term": [7, 31], "Fall Term": [11, 31] }[term.name];
-  return new Date(term.year, month, day, 23, 59, 59);
+  return studioDate(term.year, month, day, 23, 59, 59);
 }
 
 /**
